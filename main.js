@@ -92,7 +92,7 @@ class VictronAdapter extends utils.Adapter {
     constructor(options = {}) {
         super({
             ...options,
-            name: 'victronadapter'
+            name: 'victronsimple'
         });
 
         this.client = null;
