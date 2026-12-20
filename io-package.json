@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "victronsimple",
-    "version": "0.9.8",
+    "version": "0.9.9",
     "titleLang": {
       "en": "Victron Simple",
       "de": "Victron Simple",
@@ -68,6 +68,19 @@
       }
     ],
     "news": {
+      "0.9.9": {
+        "en": "Normalized the GitHub repository URL in the npm package metadata.",
+        "de": "GitHub-Repository-URL in den npm-Paketdaten vereinheitlicht.",
+        "ru": "Унифицирован URL репозитория GitHub в метаданных пакета npm.",
+        "pt": "URL do repositório GitHub normalizado nos metadados do pacote npm.",
+        "nl": "De GitHub-repository-URL in de npm-pakketgegevens is gestandaardiseerd.",
+        "fr": "Normalisation de l’URL du dépôt GitHub dans les métadonnées du paquet npm.",
+        "it": "Uniformato l’URL del repository GitHub nei metadati del pacchetto npm.",
+        "es": "Se normalizó la URL del repositorio de GitHub en los metadatos del paquete npm.",
+        "pl": "Ujednolicono adres URL repozytorium GitHub w metadanych pakietu npm.",
+        "uk": "Уніфіковано URL репозиторію GitHub у метаданих пакета npm.",
+        "zh-cn": "规范了 npm 软件包元数据中的 GitHub 仓库地址。"
+      },
       "0.9.8": {
         "en": "Switched npm releases to trusted publishing and removed obsolete Lovelace files.",
         "de": "npm-Veröffentlichungen auf Trusted Publishing umgestellt und veraltete Lovelace-Dateien entfernt.",
@@ -119,19 +132,6 @@
         "pl": "Poprawiono zgodność z Repository Checker przez przeniesienie wewnętrznego słownika tłumaczeń obiektów.",
         "uk": "Виправлено сумісність із Repository Checker шляхом перенесення внутрішнього словника перекладів об’єктів.",
         "zh-cn": "移动内部对象翻译字典，修复与 Repository Checker 的兼容性。"
-      },
-      "0.9.4": {
-        "en": "Added multilingual object names and descriptions and migration of existing object metadata.",
-        "de": "Mehrsprachige Datenpunktnamen und Beschreibungen sowie Migration vorhandener Objektmetadaten ergänzt.",
-        "ru": "Добавлены многоязычные имена и описания объектов и миграция существующих метаданных.",
-        "pt": "Adicionados nomes e descrições multilíngues de objetos e migração de metadados existentes.",
-        "nl": "Meertalige objectnamen en beschrijvingen en migratie van bestaande metadata toegevoegd.",
-        "fr": "Ajout de noms et descriptions multilingues des objets et de la migration des métadonnées existantes.",
-        "it": "Aggiunti nomi e descrizioni multilingue degli oggetti e migrazione dei metadati esistenti.",
-        "es": "Añadidos nombres y descripciones multilingües de objetos y migración de metadatos existentes.",
-        "pl": "Dodano wielojęzyczne nazwy i opisy obiektów oraz migrację istniejących metadanych.",
-        "uk": "Додано багатомовні назви й описи об’єктів та міграцію наявних метаданих.",
-        "zh-cn": "新增多语言对象名称和描述，并迁移现有对象元数据。"
       }
     },
     "licenseInformation": {

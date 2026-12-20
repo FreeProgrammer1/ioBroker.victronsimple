@@ -209,6 +209,10 @@ yellow from `yellow_w` (300 W).
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### 0.9.9
+
+- Normalize the repository URL in the npm metadata. No changes to adapter behavior.
+
 ### 0.9.8
 
 - Use npm trusted publishing (OIDC) for tagged releases.
