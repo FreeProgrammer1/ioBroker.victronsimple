@@ -87,3 +87,42 @@ jobs:
         with:
           node-version: "24.x"
           github-token: ${{ secrets.GITHUB_TOKEN }}
+
+  npm-oidc-check:
+    name: npm OIDC Diagnose
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24.24.0"
+          package-manager-cache: false
+      - name: Check npm authentication without publishing
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "Workflow: $GITHUB_WORKFLOW_REF"
+          node -p "require('./package.json').name + '@' + require('./package.json').version"
+          npm --version
+          test -n "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" && test -n "${ACTIONS_ID_TOKEN_REQUEST_TOKEN:-}" || {
+            echo "::error::GitHub stellt dem Job keinen OIDC-Zugang bereit."
+            exit 1
+          }
+          npm view iobroker.victronsimple dist-tags --json --fetch-retries=1 --registry=https://registry.npmjs.org/ || echo "::warning::Paketstatus nicht abrufbar."
+          report="$(mktemp)"
+          trap 'rm -f "$report"' EXIT
+          rc=0
+          npm publish --dry-run --ignore-scripts --loglevel=verbose --color=false --registry=https://registry.npmjs.org/ >"$report" 2>&1 || rc=$?
+          grep -E '^npm (verbose oidc |error code )' "$report" | sed -E 's/[A-Za-z0-9._=-]{40,}/[redacted]/g' || true
+          if ! grep -Fq 'oidc Successfully retrieved and set token' "$report"; then
+            echo "::error::npm hat keinen OIDC-Tokenaustausch bestaetigt. Siehe die oidc-Meldungen oben."
+            exit 1
+          fi
+          echo "OIDC-Tokenaustausch erfolgreich. Direkte Veroeffentlichung wurde nicht ausgefuehrt."
+          exit "$rc"
