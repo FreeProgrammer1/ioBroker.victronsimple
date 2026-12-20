@@ -15,8 +15,8 @@ describe('adapter metadata', () => {
     });
 
     it('uses lowercase package and adapter names', () => {
-        assert.equal(pkg.name, 'iobroker.victronadapter');
-        assert.equal(io.common.name, 'victronadapter');
+        assert.equal(pkg.name, 'iobroker.victronsimple');
+        assert.equal(io.common.name, 'victronsimple');
     });
 
     it('contains required files', () => {
