@@ -1,6 +1,6 @@
 ![Logo](admin/victronadapter.svg)
 
-# ioBroker.victronadapter
+# ioBroker.victronsimple
 
 [![NPM version](https://img.shields.io/npm/v/iobroker.victronadapter.svg)](https://www.npmjs.com/package/iobroker.victronadapter)
 [![Downloads](https://img.shields.io/npm/dm/iobroker.victronadapter.svg)](https://www.npmjs.com/package/iobroker.victronadapter)
