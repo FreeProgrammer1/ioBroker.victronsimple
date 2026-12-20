@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "victronsimple",
-    "version": "0.9.7",
+    "version": "0.9.8",
     "titleLang": {
       "en": "Victron Simple",
       "de": "Victron Simple",
@@ -68,6 +68,19 @@
       }
     ],
     "news": {
+      "0.9.8": {
+        "en": "Switched npm releases to trusted publishing and removed obsolete Lovelace files.",
+        "de": "npm-Veröffentlichungen auf Trusted Publishing umgestellt und veraltete Lovelace-Dateien entfernt.",
+        "ru": "Публикация в npm переведена на Trusted Publishing. Удалены устаревшие файлы Lovelace.",
+        "pt": "Publicação no npm alterada para Trusted Publishing e ficheiros Lovelace obsoletos removidos.",
+        "nl": "Overgestapt op Trusted Publishing voor npm en verouderde Lovelace-bestanden verwijderd.",
+        "fr": "Passage à Trusted Publishing pour npm et suppression des anciens fichiers Lovelace.",
+        "it": "Passaggio a Trusted Publishing per npm e rimozione dei file Lovelace obsoleti.",
+        "es": "Se adoptó Trusted Publishing para npm y se eliminaron los archivos obsoletos de Lovelace.",
+        "pl": "Włączono Trusted Publishing dla npm i usunięto przestarzałe pliki Lovelace.",
+        "uk": "Для публікації в npm увімкнено Trusted Publishing. Видалено застарілі файли Lovelace.",
+        "zh-cn": "改用 Trusted Publishing 发布 npm 软件包，并移除旧版 Lovelace 文件。"
+      },
       "0.9.7": {
         "en": "Completed the rename to victronsimple for Lovelace cards, icons and package metadata. Aligned the release versions.",
         "de": "Umbenennung in victronsimple für Lovelace-Karten, Symbol und Paketmetadaten abgeschlossen. Versionsangaben vereinheitlicht.",

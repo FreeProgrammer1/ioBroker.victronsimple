@@ -209,6 +209,11 @@ yellow from `yellow_w` (300 W).
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### 0.9.8
+
+- Use npm trusted publishing (OIDC) for tagged releases.
+- Remove obsolete Lovelace files left over from the previous adapter name.
+
 ### 0.9.7
 
 - Renamed the adapter to `victronsimple` and the npm package to `iobroker.victronsimple`.
