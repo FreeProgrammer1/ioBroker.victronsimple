@@ -1,5 +1,5 @@
 {
-  "name": "iobroker.victronadapter",
+  "name": "ioBroker.victronsimple",
   "version": "0.9.6",
   "description": "ioBroker adapter for Victron GX and Cerbo GX systems via Modbus TCP",
   "author": {
@@ -7,13 +7,13 @@
     "email": "freeprogrammer1@mail.de"
   },
   "license": "MIT",
-  "homepage": "https://github.com/FreeProgrammer1/ioBroker.victronadapter#readme",
+  "homepage": "https://github.com/FreeProgrammer1/ioBroker.victronsimple#readme",
   "repository": {
     "type": "git",
-    "url": "https://github.com/FreeProgrammer1/ioBroker.victronadapter.git"
+    "url": "https://github.com/FreeProgrammer1/ioBroker.victronsimple.git"
   },
   "bugs": {
-    "url": "https://github.com/FreeProgrammer1/ioBroker.victronadapter/issues"
+    "url": "https://github.com/FreeProgrammer1/ioBroker.victronsimple/issues"
   },
   "keywords": [
     "ioBroker",
