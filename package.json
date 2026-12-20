@@ -1,5 +1,5 @@
 {
-  "name": "ioBroker.victronsimple",
+  "name": "iobroker.victronsimple",
   "version": "0.9.5",
   "description": "ioBroker adapter for Victron GX and Cerbo GX systems via Modbus TCP",
   "author": {
