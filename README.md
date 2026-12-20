@@ -1,12 +1,12 @@
-![Logo](admin/victronadapter.svg)
+![Logo](admin/victronsimple.svg)
 
 # ioBroker.victronsimple
 
-[![NPM version](https://img.shields.io/npm/v/iobroker.victronadapter.svg)](https://www.npmjs.com/package/iobroker.victronadapter)
-[![Downloads](https://img.shields.io/npm/dm/iobroker.victronadapter.svg)](https://www.npmjs.com/package/iobroker.victronadapter)
-![Test and Release](https://github.com/FreeProgrammer1/ioBroker.victronadapter/workflows/Test%20and%20Release/badge.svg)
+[![NPM version](https://img.shields.io/npm/v/iobroker.victronsimple.svg)](https://www.npmjs.com/package/iobroker.victronsimple)
+[![Downloads](https://img.shields.io/npm/dm/iobroker.victronsimple.svg)](https://www.npmjs.com/package/iobroker.victronsimple)
+![Test and Release](https://github.com/FreeProgrammer1/ioBroker.victronsimple/workflows/Test%20and%20Release/badge.svg)
 
-## Victron adapter for ioBroker
+## Victron Simple adapter for ioBroker
 
 Reads Victron Energy GX devices (Cerbo GX, Ekrano GX, Color Control, Venus OS on Raspberry Pi) via **Modbus TCP**
 and provides all values as ioBroker states. Writable Victron registers (ESS, relays, VE.Bus mode, …) are created as
@@ -114,31 +114,31 @@ multiplier applied after reading: Victron scale factor `10` → factor `0.1`.
 
 When **Enable Lovelace integration** is switched on, the adapter
 
-1. copies `victronadapter-card.js` and YAML examples into `/<lovelace instance>/cards/`
-   (`victronadapter-dashboard.yaml` contains a complete view with all cards),
+1. copies `victronsimple-card.js` and YAML examples into `/<lovelace instance>/cards/`
+   (`victronsimple-dashboard.yaml` contains a complete view with all cards),
 2. exposes the `dashboard.*`, `view.*`, `flow.*`, `system.*` and `statistics.*` values as Lovelace sensors
-   (`sensor.victronadapter_0_dashboard_grid_total`, …) and all writable states as `input_number`, `input_select`
+   (`sensor.victronsimple_0_dashboard_grid_total`, …) and all writable states as `input_number`, `input_select`
    or `switch` entities (needed by the control card).
 
 After the first installation and after a card update the log asks you to **restart the Lovelace instance once**;
 the adapter does not restart other instances by itself and does not delete files of other adapters.
 
 All new cards follow the Lovelace theme (light/dark), speak German and English (`language: auto | de | en`) and can
-be configured with the visual card editor. If you use a second adapter instance, add `instance: victronadapter.1`.
+be configured with the visual card editor. If you use a second adapter instance, add `instance: victronsimple.1`.
 
 | Card | Content |
 |---|---|
-| `custom:victronadapter-flow-hub` | Compact energy flow: PV, house, grid, EV charger, battery and up to two own consumers around a hub, animated flow, rings, tap a circle for details (phases, AC/DC, battery), alarm badge |
-| `custom:victronadapter-today` | Today / month / year: kWh tiles, self-sufficiency, self-consumption, savings |
-| `custom:victronadapter-battery` | State of charge, charging/discharging power, full in / time to go, state of health, cycles, temperature, voltage, current |
-| `custom:victronadapter-day-chart` | Day curve of PV, consumption and grid (5 min) with hover values, battery SoC, PV forecast |
-| `custom:victronadapter-history` | Days of a month or months of a year as bars (PV, consumption, feed-in, grid import), navigation to earlier periods |
-| `custom:victronadapter-status` | GX connection, alarms with device names, grid / island mode |
-| `custom:victronadapter-surplus` | Surplus traffic light: green when big loads should run now |
-| `custom:victronadapter-dess` | Dynamic ESS mode, strategy, target SoC, optional current electricity price (`price_entity`) |
-| `custom:victronadapter-control` | ESS mode, minimum SoC, max. feed-in, Dynamic ESS, GX relays, EV charger, VE.Bus mode – every change asks for confirmation |
-| `custom:victronadapter-mini` | One line with PV, house, grid and battery for phones (`navigation_path` opens another view) |
-| `custom:victronadapter-flow`, `custom:victronadapter-flow-circle` | Previous energy flow cards (unchanged) |
+| `custom:victronsimple-flow-hub` | Compact energy flow: PV, house, grid, EV charger, battery and up to two own consumers around a hub, animated flow, rings, tap a circle for details (phases, AC/DC, battery), alarm badge |
+| `custom:victronsimple-today` | Today / month / year: kWh tiles, self-sufficiency, self-consumption, savings |
+| `custom:victronsimple-battery` | State of charge, charging/discharging power, full in / time to go, state of health, cycles, temperature, voltage, current |
+| `custom:victronsimple-day-chart` | Day curve of PV, consumption and grid (5 min) with hover values, battery SoC, PV forecast |
+| `custom:victronsimple-history` | Days of a month or months of a year as bars (PV, consumption, feed-in, grid import), navigation to earlier periods |
+| `custom:victronsimple-status` | GX connection, alarms with device names, grid / island mode |
+| `custom:victronsimple-surplus` | Surplus traffic light: green when big loads should run now |
+| `custom:victronsimple-dess` | Dynamic ESS mode, strategy, target SoC, optional current electricity price (`price_entity`) |
+| `custom:victronsimple-control` | ESS mode, minimum SoC, max. feed-in, Dynamic ESS, GX relays, EV charger, VE.Bus mode – every change asks for confirmation |
+| `custom:victronsimple-mini` | One line with PV, house, grid and battery for phones (`navigation_path` opens another view) |
+| `custom:victronsimple-flow`, `custom:victronsimple-flow-circle` | Previous energy flow cards (unchanged) |
 
 ### Troubleshooting: cards show no values
 
@@ -152,7 +152,7 @@ be configured with the visual card editor. If you use a second adapter instance,
 ### Compact energy flow card options
 
 ```yaml
-type: custom:victronadapter-flow-hub
+type: custom:victronsimple-flow-hub
 pv_peak_w: 10000            # PV peak power for the orange ring (W)
 show_ev: auto               # auto | true | false
 subtract_ev_from_house: false
@@ -177,12 +177,12 @@ Without configuration the card shows ESS mode, minimum SoC, max. feed-in, Dynami
 detected – EV charger start/stop, EV charging current, VE.Bus mode and solar charger on/off. Own selection:
 
 ```yaml
-type: custom:victronadapter-control
+type: custom:victronsimple-control
 controls:
   - path: controls.minimum_soc_limit   # adapter state path
     name: Mindest-SoC
     step: 5
-  - entity: switch.victronadapter_0_devices_unit_40_evcharger_start_stop
+  - entity: switch.victronsimple_0_devices_unit_40_evcharger_start_stop
     name: Wallbox
 ```
 
@@ -209,6 +209,17 @@ yellow from `yellow_w` (300 W).
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### 0.9.7
+
+- Renamed the adapter to `victronsimple` and the npm package to `iobroker.victronsimple`.
+- Renamed Lovelace card types, bundled files, default entity paths and repository links.
+- Updated the testing dependency to match the existing lockfile.
+- This is a separate adapter identity: configure a new instance and update scripts, dashboards and history references using the new namespace. Existing instance configuration and historical data are not migrated automatically.
+
+### 0.9.6
+
+- Started the rename to victronsimple. The GitHub tag still contained package version 0.9.5.
+
 ### 0.9.5
 
 - Moved the internal object translation dictionary outside the reserved i18n directory to resolve repository checker E5602.
@@ -259,14 +270,14 @@ yellow from `yellow_w` (300 W).
 - 9 new Lovelace cards: today, battery, day curve, history, status, surplus traffic light, Dynamic ESS, control,
   mini tile. Visual card editor and German/English texts for the new cards.
 - Compact flow card: up to two own consumers (e.g. heat pump), tap a circle for details, alarm badge.
-- The Lovelace integration additionally installs `victronadapter-dashboard.yaml` with a complete view.
+- The Lovelace integration additionally installs `victronsimple-dashboard.yaml` with a complete view.
 
 ### 0.7.1
 
-- New Lovelace card `custom:victronadapter-flow-hub`: PV, house, grid, EV charger and battery around a central hub with
+- New Lovelace card `custom:victronsimple-flow-hub`: PV, house, grid, EV charger and battery around a central hub with
   progress rings and animated energy flow (light and dark theme).
 - New state `dashboard.ev_power` (sum of all detected Victron EV chargers).
-- The Lovelace integration also installs the YAML example `victronadapter-flow-hub.yaml`.
+- The Lovelace integration also installs the YAML example `victronsimple-flow-hub.yaml`.
 
 ### 0.7.0
 

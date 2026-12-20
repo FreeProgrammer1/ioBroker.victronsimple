@@ -1,6 +1,6 @@
 {
   "name": "iobroker.victronsimple",
-  "version": "0.9.5",
+  "version": "0.9.7",
   "description": "ioBroker adapter for Victron GX and Cerbo GX systems via Modbus TCP",
   "author": {
     "name": "FreeProgrammer1",
@@ -34,12 +34,12 @@
   },
   "scripts": {
     "test": "npm run test:js && npm run test:unit && npm run test:package",
-    "test:js": "node --check main.js && node --check lib/modbusClient.js && node --check lib/registerMap.js && node --check lib/i18n.js && node --check lovelace/victronadapter-card.js",
+    "test:js": "node --check main.js && node --check lib/modbusClient.js && node --check lib/registerMap.js && node --check lib/i18n.js && node --check lovelace/victronsimple-card.js",
     "test:unit": "node --test test/*.test.js",
     "test:package": "mocha test/package --exit",
     "test:integration": "mocha test/integration --exit",
     "lint": "eslint .",
-    "adapter-check": "npx --yes @iobroker/repochecker https://github.com/FreeProgrammer1/ioBroker.victronadapter --local"
+    "adapter-check": "npx --yes @iobroker/repochecker https://github.com/FreeProgrammer1/ioBroker.victronsimple --local"
   },
   "dependencies": {
     "@iobroker/adapter-core": "^3.4.3"
@@ -47,7 +47,7 @@
   "devDependencies": {
     "@iobroker/adapter-dev": "^1.5.0",
     "@iobroker/eslint-config": "^2.3.4",
-    "@iobroker/testing": "^6.3.0",
+    "@iobroker/testing": "^6.3.4",
     "@tsconfig/node22": "^22.0.5",
     "@types/node": "^22.0.0"
   },

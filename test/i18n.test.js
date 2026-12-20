@@ -21,7 +21,7 @@ function checkText(text, context) {
 
 class MockAdapter {
     constructor() {
-        this.namespace = 'victronadapter.0';
+        this.namespace = 'victronsimple.0';
         this.config = { useNewSetpoint: true, legacySetpointEnabled: true, writeSafetyMinW: -5000, writeSafetyMaxW: 5000 };
         this.objects = {};
         this.writes = [];
@@ -127,7 +127,7 @@ describe('object translations', () => {
         const adapter = createMockAdapter();
         const old = { type: 'state', common: { name: { en: 'Battery power', de: 'Batterieleistung' }, desc: { en: 'Battery power. Victron Modbus register 842.', de: 'Batterieleistung.' }, type: 'number', role: 'value.power', read: true, write: false, custom: { 'history.0': { enabled: true }, 'lovelace.0': { enabled: true, name: 'custom-battery' } } }, native: { address: 842, unitId: 100 }, acl: { object: 1636 } };
         adapter.objects['devices.unit_100.old'] = structuredClone(old);
-        adapter.getAdapterObjectsAsync = async () => ({ 'victronadapter.0.devices.unit_100.old': adapter.objects['devices.unit_100.old'], 'victronadapter.1.other': old, 'foreign.0.state': old });
+        adapter.getAdapterObjectsAsync = async () => ({ 'victronsimple.0.devices.unit_100.old': adapter.objects['devices.unit_100.old'], 'victronsimple.1.other': old, 'foreign.0.state': old });
         await adapter.migrateObjectTranslations();
         assert.equal(adapter.writes.length, 1);
         assert.deepEqual(Object.keys(adapter.writes[0].patch.common).sort(), ['desc', 'name']);

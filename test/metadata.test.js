@@ -17,6 +17,13 @@ describe('adapter metadata', () => {
     it('uses lowercase package and adapter names', () => {
         assert.equal(pkg.name, 'iobroker.victronsimple');
         assert.equal(io.common.name, 'victronsimple');
+        const lock = JSON.parse(fs.readFileSync(path.join(root, 'package-lock.json'), 'utf8'));
+        assert.equal(lock.name, pkg.name);
+        assert.equal(lock.packages[''].name, pkg.name);
+        assert.deepEqual(lock.packages[''].devDependencies, pkg.devDependencies);
+        assert.deepEqual(lock.packages[''].dependencies, pkg.dependencies);
+        assert.equal(io.common.icon, 'victronsimple.svg');
+        assert.equal(Object.keys(io.common.news)[0], pkg.version);
     });
 
     it('contains required files', () => {
@@ -25,7 +32,7 @@ describe('adapter metadata', () => {
             'io-package.json',
             'package.json',
             'admin/jsonConfig.json',
-            'admin/victronadapter.svg'
+            'admin/victronsimple.svg'
         ]) {
             assert.equal(fs.existsSync(path.join(root, file)), true, `${file} is missing`);
         }
@@ -43,9 +50,9 @@ describe('adapter metadata', () => {
     });
 
     it('contains clean canonical Lovelace files only', () => {
-        assert.equal(fs.existsSync(path.join(root, 'lovelace/victronadapter-card.js')), true);
-        assert.equal(fs.existsSync(path.join(root, 'lovelace/victronadapter-flow.yaml')), true);
-        assert.equal(fs.existsSync(path.join(root, 'lovelace/victronadapter-flow-circle.yaml')), true);
+        assert.equal(fs.existsSync(path.join(root, 'lovelace/victronsimple-card.js')), true);
+        assert.equal(fs.existsSync(path.join(root, 'lovelace/victronsimple-flow.yaml')), true);
+        assert.equal(fs.existsSync(path.join(root, 'lovelace/victronsimple-flow-circle.yaml')), true);
     });
 
     it('uses responsive size attributes in admin jsonConfig items only', () => {

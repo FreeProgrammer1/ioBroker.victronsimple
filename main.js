@@ -88,7 +88,7 @@ function liveNameEn(id) {
     return id.replace(/_/g, ' ');
 }
 
-class VictronAdapter extends utils.Adapter {
+class VictronSimple extends utils.Adapter {
     constructor(options = {}) {
         super({
             ...options,
@@ -566,11 +566,11 @@ class VictronAdapter extends utils.Adapter {
 
         const instance = this.config.lovelaceInstance || 'lovelace.0';
         const files = [
-            'cards/victronadapter-card.js',
-            'cards/victronadapter-flow.yaml',
-            'cards/victronadapter-flow-circle.yaml',
-            'cards/victronadapter-flow-hub.yaml',
-            'cards/victronadapter-dashboard.yaml'
+            'cards/victronsimple-card.js',
+            'cards/victronsimple-flow.yaml',
+            'cards/victronsimple-flow-circle.yaml',
+            'cards/victronsimple-flow-hub.yaml',
+            'cards/victronsimple-dashboard.yaml'
         ];
         const statePath = files.map((file) => `/${instance}/${file}`).join(', ');
 
@@ -586,22 +586,22 @@ class VictronAdapter extends utils.Adapter {
             }
 
             const sources = {
-                'cards/victronadapter-card.js': await fs.readFile(
-                    path.join(__dirname, 'lovelace', 'victronadapter-card.js'),
+                'cards/victronsimple-card.js': await fs.readFile(
+                    path.join(__dirname, 'lovelace', 'victronsimple-card.js'),
                     'utf8'
                 ),
-                'cards/victronadapter-flow.yaml': this.buildLovelaceYaml('custom:victronadapter-flow', false),
-                'cards/victronadapter-flow-circle.yaml': this.buildLovelaceYaml(
-                    'custom:victronadapter-flow-circle',
+                'cards/victronsimple-flow.yaml': this.buildLovelaceYaml('custom:victronsimple-flow', false),
+                'cards/victronsimple-flow-circle.yaml': this.buildLovelaceYaml(
+                    'custom:victronsimple-flow-circle',
                     true
                 ),
-                'cards/victronadapter-flow-hub.yaml': this.buildLovelaceYaml('custom:victronadapter-flow-hub', false, [
+                'cards/victronsimple-flow-hub.yaml': this.buildLovelaceYaml('custom:victronsimple-flow-hub', false, [
                     'pv_peak_w: 10000',
                     'show_ev: auto',
                     'subtract_ev_from_house: false',
                     'show_debug: false'
                 ]),
-                'cards/victronadapter-dashboard.yaml': this.buildDashboardYaml()
+                'cards/victronsimple-dashboard.yaml': this.buildDashboardYaml()
             };
 
             let changed = false;
@@ -657,7 +657,7 @@ class VictronAdapter extends utils.Adapter {
         const instance = this.namespace;
         const card = (type, extra = []) => [
             `      - type: custom:${type}`,
-            ...(instance === 'victronadapter.0' ? [] : [`        instance: ${instance}`]),
+            ...(instance === 'victronsimple.0' ? [] : [`        instance: ${instance}`]),
             ...extra.map((line) => `        ${line}`)
         ];
         return [
@@ -668,8 +668,8 @@ class VictronAdapter extends utils.Adapter {
             'cards:',
             '  - type: vertical-stack',
             '    cards:',
-            ...card('victronadapter-status'),
-            ...card('victronadapter-flow-hub', [
+            ...card('victronsimple-status'),
+            ...card('victronsimple-flow-hub', [
                 'pv_peak_w: 10000',
                 'show_ev: auto',
                 '# consumers:',
@@ -677,18 +677,18 @@ class VictronAdapter extends utils.Adapter {
                 '#     entity: sensor.waermepumpe_leistung',
                 '#     icon: heatpump'
             ]),
-            ...card('victronadapter-mini'),
+            ...card('victronsimple-mini'),
             '  - type: vertical-stack',
             '    cards:',
-            ...card('victronadapter-today'),
-            ...card('victronadapter-day-chart'),
-            ...card('victronadapter-history'),
+            ...card('victronsimple-today'),
+            ...card('victronsimple-day-chart'),
+            ...card('victronsimple-history'),
             '  - type: vertical-stack',
             '    cards:',
-            ...card('victronadapter-battery'),
-            ...card('victronadapter-surplus'),
-            ...card('victronadapter-dess', ['# price_entity: sensor.tibber_price']),
-            ...card('victronadapter-control'),
+            ...card('victronsimple-battery'),
+            ...card('victronsimple-surplus'),
+            ...card('victronsimple-dess', ['# price_entity: sensor.tibber_price']),
+            ...card('victronsimple-control'),
             ''
         ].join('\n');
     }
@@ -727,7 +727,7 @@ class VictronAdapter extends utils.Adapter {
             'surplus',
             'ev_power'
         ];
-        const lines = [`type: ${type}`, 'title: Energiefluss', 'subtitle: Victron Adapter', 'show_details: true'];
+        const lines = [`type: ${type}`, 'title: Energiefluss', 'subtitle: Victron Simple', 'show_details: true'];
         if (circle) {
             lines.push('transparent_background: true');
         }
@@ -2579,9 +2579,9 @@ class VictronAdapter extends utils.Adapter {
                 t(`Statistics ${periodEn}`, `Statistik ${periodDe}`),
                 t(`Statistics ${periodEn}.`, `Statistik ${periodDe}.`)
             );
-            for (const [key, [en, de]] of Object.entries(VictronAdapter.STAT_FIELDS)) {
+            for (const [key, [en, de]] of Object.entries(VictronSimple.STAT_FIELDS)) {
                 await this.ensureStateObject(
-                    `statistics.${period}.${VictronAdapter.statKey(key)}_kwh`,
+                    `statistics.${period}.${VictronSimple.statKey(key)}_kwh`,
                     {
                         id: key,
                         nameEn: `${en} ${periodEn}`,
@@ -2739,7 +2739,7 @@ class VictronAdapter extends utils.Adapter {
         for (const [period, energy] of Object.entries(periods)) {
             for (const key of ENERGY_KEYS) {
                 await this.safeSetStateAsync(
-                    `statistics.${period}.${VictronAdapter.statKey(key)}_kwh`,
+                    `statistics.${period}.${VictronSimple.statKey(key)}_kwh`,
                     energy[key],
                     true
                 );
@@ -2955,7 +2955,7 @@ class VictronAdapter extends utils.Adapter {
 }
 
 if (require.main !== module) {
-    module.exports = (options) => new VictronAdapter(options);
+    module.exports = (options) => new VictronSimple(options);
 } else {
-    new VictronAdapter();
+    new VictronSimple();
 }

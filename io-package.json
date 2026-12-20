@@ -1,19 +1,19 @@
 {
   "common": {
     "name": "victronsimple",
-    "version": "0.9.5",
+    "version": "0.9.7",
     "titleLang": {
-      "en": "Victron",
-      "de": "Victron",
-      "ru": "Victron",
-      "pt": "Victron",
-      "nl": "Victron",
-      "fr": "Victron",
-      "it": "Victron",
-      "es": "Victron",
-      "pl": "Victron",
-      "uk": "Victron",
-      "zh-cn": "Victron"
+      "en": "Victron Simple",
+      "de": "Victron Simple",
+      "ru": "Victron Simple",
+      "pt": "Victron Simple",
+      "nl": "Victron Simple",
+      "fr": "Victron Simple",
+      "it": "Victron Simple",
+      "es": "Victron Simple",
+      "pl": "Victron Simple",
+      "uk": "Victron Simple",
+      "zh-cn": "Victron Simple"
     },
     "desc": {
       "en": "Reads Victron GX and Cerbo GX systems via Modbus TCP and provides dashboard states, controls, discovery and Lovelace energy cards.",
@@ -44,10 +44,10 @@
     ],
     "platform": "Javascript/Node.js",
     "mode": "daemon",
-    "icon": "victronadapter.svg",
+    "icon": "victronsimple.svg",
     "enabled": false,
-    "extIcon": "https://raw.githubusercontent.com/FreeProgrammer1/ioBroker.victronsimple/main/admin/victronadapter.svg",
-    "readme": "https://github.com/FreeProgrammer1/ioBroker.victronadapter/blob/main/README.md",
+    "extIcon": "https://raw.githubusercontent.com/FreeProgrammer1/ioBroker.victronsimple/main/admin/victronsimple.svg",
+    "readme": "https://github.com/FreeProgrammer1/ioBroker.victronsimple/blob/main/README.md",
     "loglevel": "info",
     "type": "energy",
     "compact": true,
@@ -68,18 +68,31 @@
       }
     ],
     "news": {
+      "0.9.7": {
+        "en": "Completed the rename to victronsimple for Lovelace cards, icons and package metadata. Aligned the release versions.",
+        "de": "Umbenennung in victronsimple für Lovelace-Karten, Symbol und Paketmetadaten abgeschlossen. Versionsangaben vereinheitlicht.",
+        "ru": "Завершено переименование в victronsimple для карточек Lovelace, значка и метаданных пакета. Версии согласованы.",
+        "pt": "Concluída a alteração para victronsimple nos cartões Lovelace, no ícone e nos metadados do pacote. Versões alinhadas.",
+        "nl": "De naamswijziging naar victronsimple is afgerond voor Lovelace-kaarten, pictogram en pakketmetadata. Versies gelijkgetrokken.",
+        "fr": "Renommage en victronsimple finalisé pour les cartes Lovelace, l’icône et les métadonnées du paquet. Versions harmonisées.",
+        "it": "Completata la rinomina in victronsimple per le schede Lovelace, l’icona e i metadati del pacchetto. Versioni allineate.",
+        "es": "Se completó el cambio a victronsimple en las tarjetas Lovelace, el icono y los metadatos del paquete. Se unificaron las versiones.",
+        "pl": "Zakończono zmianę nazwy na victronsimple dla kart Lovelace, ikony i metadanych pakietu. Ujednolicono wersje.",
+        "uk": "Завершено перейменування на victronsimple для карток Lovelace, піктограми та метаданих пакета. Версії узгоджено.",
+        "zh-cn": "已将 Lovelace 卡片、图标和软件包元数据统一重命名为 victronsimple，并统一版本号。"
+      },
       "0.9.6": {
-        "en": "Rename",
-        "de": "Umbenant",
-        "ru": "Переименовать",
-        "pt": "Renomear",
-        "nl": "Naam wijzigen",
-        "fr": "Renommer",
-        "it": "Rinomina",
-        "es": "Renombrar",
-        "pl": "Zmień nazwę",
-        "uk": "Перейменувати",
-        "zh-cn": "重命名"
+        "en": "Started renaming the adapter to victronsimple.",
+        "de": "Umbenennung des Adapters in victronsimple begonnen.",
+        "ru": "Начато переименование адаптера в victronsimple.",
+        "pt": "Iniciada a alteração do nome do adaptador para victronsimple.",
+        "nl": "Begonnen met het hernoemen van de adapter naar victronsimple.",
+        "fr": "Début du renommage de l’adaptateur en victronsimple.",
+        "it": "Avviata la rinomina dell’adattatore in victronsimple.",
+        "es": "Se inició el cambio de nombre del adaptador a victronsimple.",
+        "pl": "Rozpoczęto zmianę nazwy adaptera na victronsimple.",
+        "uk": "Розпочато перейменування адаптера на victronsimple.",
+        "zh-cn": "开始将适配器重命名为 victronsimple。"
       },
       "0.9.5": {
         "en": "Fixed repository checker compatibility by relocating the internal object translation dictionary.",
