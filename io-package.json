@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "victronsimple",
-    "version": "0.9.9",
+    "version": "0.9.10",
     "titleLang": {
       "en": "Victron Simple",
       "de": "Victron Simple",
@@ -59,7 +59,7 @@
     "supportStopInstance": true,
     "dependencies": [
       {
-        "js-controller": ">=6.0.11"
+        "js-controller": ">=7.0.7"
       }
     ],
     "globalDependencies": [
@@ -68,6 +68,19 @@
       }
     ],
     "news": {
+      "0.9.10": {
+        "en": "Updated minimum js-controller dependency to 7.0.7.",
+        "de": "Mindestabhängigkeit für js-controller auf 7.0.7 aktualisiert.",
+        "ru": "Минимальная зависимость js-controller обновлена до 7.0.7.",
+        "pt": "Dependência mínima do js-controller atualizada para 7.0.7.",
+        "nl": "Minimale afhankelijkheid van js-controller bijgewerkt naar 7.0.7.",
+        "fr": "Dépendance minimale de js-controller mise à jour vers 7.0.7.",
+        "it": "Dipendenza minima di js-controller aggiornata a 7.0.7.",
+        "es": "Se actualizó la dependencia mínima de js-controller a 7.0.7.",
+        "pl": "Zaktualizowano minimalną zależność js-controller do wersji 7.0.7.",
+        "uk": "Мінімальну залежність js-controller оновлено до 7.0.7.",
+        "zh-cn": "将 js-controller 的最低依赖版本更新为 7.0.7。"
+      },
       "0.9.9": {
         "en": "Normalized the GitHub repository URL in the npm package metadata.",
         "de": "GitHub-Repository-URL in den npm-Paketdaten vereinheitlicht.",
@@ -156,69 +169,3 @@
     "writeSafetyMaxW": 30000,
     "installLovelaceCard": false,
     "lovelaceInstance": "lovelace.0",
-    "scanUnitIds": "100,223,224,225,226,227,228,229,230,231,232,233,234,235,236,237,238,239,240,241,242,243,244,245,246,247",
-    "customRegisters": [],
-    "priceImport": 0.32,
-    "priceExport": 0.08,
-    "batteryCapacityKwh": 0,
-    "forecastTodayStateId": "",
-    "forecastUnit": "kWh",
-    "vrmEnabled": false,
-    "vrmSiteId": "",
-    "vrmToken": ""
-  },
-  "objects": [],
-  "instanceObjects": [
-    {
-      "_id": "info",
-      "type": "channel",
-      "common": {
-        "name": {
-          "en": "Information",
-          "de": "Information",
-          "ru": "Информация",
-          "pt": "Informação",
-          "nl": "Informatie",
-          "fr": "Informations",
-          "it": "Informazioni",
-          "es": "Información",
-          "pl": "Informacje",
-          "uk": "Інформація",
-          "zh-cn": "信息"
-        }
-      },
-      "native": {}
-    },
-    {
-      "_id": "info.connection",
-      "type": "state",
-      "common": {
-        "role": "indicator.connected",
-        "name": {
-          "en": "Connection to Victron GX Modbus TCP",
-          "de": "Verbindung zu Victron GX über Modbus TCP",
-          "ru": "Соединение с Victron GX Modbus TCP",
-          "pt": "Ligação ao Victron GX Modbus TCP",
-          "nl": "Verbinding met Victron GX Modbus TCP",
-          "fr": "Connexion à Victron GX Modbus TCP",
-          "it": "Connessione a Victron GX Modbus TCP",
-          "es": "Conexión a Victron GX Modbus TCP",
-          "pl": "Połączenie z Victron GX Modbus TCP",
-          "uk": "З'єднання з Victron GX Modbus TCP",
-          "zh-cn": "Victron GX Modbus TCP 连接"
-        },
-        "type": "boolean",
-        "read": true,
-        "write": false,
-        "def": false
-      },
-      "native": {}
-    }
-  ],
-  "encryptedNative": [
-    "vrmToken"
-  ],
-  "protectedNative": [
-    "vrmToken"
-  ]
-}
