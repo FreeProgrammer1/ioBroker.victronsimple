@@ -82,7 +82,7 @@ describe('adapter metadata', () => {
     it('documents the current version in the README changelog', () => {
         const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
         assert.match(readme, new RegExp(`## Changelog[\\s\\S]*### ${pkg.version.replace(/\./g, '\\.')}`));
-        assert.match(readme, /### 0\.6\.13[\s\S]*- /);
+        assert.match(readme, new RegExp(`### ${pkg.version.replace(/\./g, '\\.')}[\\s\\S]*- `));
     });
 
     it('keeps current changelog in README and excludes old changelog from npm package', () => {
