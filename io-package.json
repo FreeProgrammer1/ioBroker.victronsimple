@@ -46,8 +46,8 @@
     "mode": "daemon",
     "icon": "victronsimple.svg",
     "enabled": false,
-    "extIcon": "https://raw.githubusercontent.com/FreeProgrammer1/ioBroker.victronsimple/main/admin/victronsimple.svg",
-    "readme": "https://github.com/FreeProgrammer1/ioBroker.victronsimple/blob/main/README.md",
+    "extIcon": "https://githubusercontent.com",
+    "readme": "https://github.com",
     "loglevel": "info",
     "type": "energy",
     "compact": true,
@@ -169,3 +169,69 @@
     "writeSafetyMaxW": 30000,
     "installLovelaceCard": false,
     "lovelaceInstance": "lovelace.0",
+    "scanUnitIds": "100,223,224,225,226,227,228,229,230,231,232,233,234,235,236,237,238,239,240,241,242,243,244,245,246,247",
+    "customRegisters": [],
+    "priceImport": 0.32,
+    "priceExport": 0.08,
+    "batteryCapacityKwh": 0,
+    "forecastTodayStateId": "",
+    "forecastUnit": "kWh",
+    "vrmEnabled": false,
+    "vrmSiteId": "",
+    "vrmToken": ""
+    },
+    "objects": [],
+    "instanceObjects": [
+    {
+    "_id": "info",
+    "type": "channel",
+    "common": {
+    "name": {
+    "en": "Information",
+    "de": "Information",
+    "ru": "Информация",
+    "pt": "Informação",
+    "nl": "Informatie",
+    "fr": "Informations",
+    "it": "Informazioni",
+    "es": "Información",
+    "pl": "Informacje",
+    "uk": "Інформація",
+    "zh-cn": "信息"
+    }
+    },
+    "native": {}
+    },
+    {
+    "_id": "info.connection",
+    "type": "state",
+    "common": {
+    "role": "indicator.connected",
+    "name": {
+    "en": "Connection to Victron GX Modbus TCP",
+    "de": "Verbindung zu Victron GX über Modbus TCP",
+    "ru": "Соединение с Victron GX Modbus TCP",
+    "pt": "Ligação ao Victron GX Modbus TCP",
+    "nl": "Verbinding met Victron GX Modbus TCP",
+    "fr": "Connexion à Victron GX Modbus TCP",
+    "it": "Connessione a Victron GX Modbus TCP",
+    "es": "Conexión a Victron GX Modbus TCP",
+    "pl": "Połączenie z Victron GX Modbus TCP",
+    "uk": "З'єднання з Victron GX Modbus TCP",
+    "zh-cn": "Victron GX Modbus TCP 连接"
+    },
+    "type": "boolean",
+    "read": true,
+    "write": false,
+    "def": false
+    },
+    "native": {}
+    }
+    ],
+    "encryptedNative": [
+    "vrmToken"
+    ],
+    "protectedNative": [
+    "vrmToken"
+    ]
+    }
