@@ -21,7 +21,7 @@ Multi RS, AC system), discovers the connected services automatically and calcula
 
 ## Requirements
 
-- Node.js 22 or newer, js-controller 6.0.11 or newer, Admin 7.8.23 or newer
+- Node.js 22 or newer, js-controller 7.0.7 or newer, Admin 7.8.23 or newer
 - GX device with **Modbus TCP enabled** (Settings → Integrations → Modbus TCP server)
 - Network access from ioBroker to the GX device (TCP port 502)
 
@@ -194,21 +194,14 @@ values outside the configured ranges are rejected.
 `surplus = feed-in + battery charging power (once the battery SoC ≥ min_soc)`. Green from `green_w` (1500 W),
 yellow from `yellow_w` (300 W).
 
-## Upgrade notes for 0.7.0
-
-- The raw write channel `raw.write.*` was removed (it allowed writing any register on any Unit-ID). Use the writable
-  states or the **Own registers** table instead. Existing `raw.*` objects are deleted automatically.
-- For new instances the Lovelace integration is off by default. Existing instances keep their setting.
-- The state `lovelace.lastRestart` was removed because the adapter no longer restarts Lovelace.
-- States are only written when their value changes. `dashboard.last_update_ms` and `view.revision` still change on
-  every poll and can be used as a heartbeat.
-
-## Changelog
-
 <!--
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### 0.9.10
+
+- Updated minimum `js-controller` dependency to `7.0.7`.
+  
 ### 0.9.9
 
 - Normalize the repository URL in the npm metadata. No changes to adapter behavior.
@@ -217,129 +210,6 @@ yellow from `yellow_w` (300 W).
 
 - Use npm trusted publishing (OIDC) for tagged releases.
 - Remove obsolete Lovelace files left over from the previous adapter name.
-
-### 0.9.7
-
-- Renamed the adapter to `victronsimple` and the npm package to `iobroker.victronsimple`.
-- Renamed Lovelace card types, bundled files, default entity paths and repository links.
-- Updated the testing dependency to match the existing lockfile.
-- This is a separate adapter identity: configure a new instance and update scripts, dashboards and history references using the new namespace. Existing instance configuration and historical data are not migrated automatically.
-
-### 0.9.6
-
-- Started the rename to victronsimple. The GitHub tag still contained package version 0.9.5.
-
-### 0.9.5
-
-- Moved the internal object translation dictionary outside the reserved i18n directory to resolve repository checker E5602.
-- All eleven object languages, migration behavior and adapter functionality remain unchanged.
-
-### 0.9.4
-
-- Added names and descriptions in all eleven recommended ioBroker languages for built-in states and channels (E6001).
-- Existing bilingual object metadata is completed on adapter startup, without changing state IDs or values; user-defined labels are preserved.
-- Added regression tests for translations and metadata migration.
-
-### 0.9.3
-
-- Fixed release workflow.
-- Migrated to npm Trusted Publishing.
-- Updated package-lock.json.
-  
-### 0.9.2
-
-- Public 
-  
-### 0.9.1
-
-- Adapter requires admin >= 7.8.23 now.
-- Updated dependencies (`@iobroker/adapter-core` 3.4.3, `@iobroker/testing` 6.3.0).
-- Adapter tests now run with Node.js 22, 24 and 26.
-- Responsive layout of the admin configuration (size attributes for all screen widths).
-- Lovelace card uses `window.setTimeout()`; author contact data added to `package.json` and `LICENSE`.
-
-### 0.9.0
-
-- History import from the VRM portal (daily values of the last 400 days, updated every 3 hours); the access token is
-  stored encrypted.
-
-### 0.8.1
-
-- Lovelace cards also find entities that Lovelace named differently and show a diagnosis when values are missing.
-
-### 0.8.0
-
-- Energy statistics in the adapter: today, month and year for PV, consumption, grid import, feed-in, battery and EV
-  charger, self-sufficiency, self-consumption and savings; day curve (5 min) and 400 days of history; values survive
-  restarts.
-- New dashboard values: alarms of all devices, battery full in / time to go, state of health, cycles, capacity,
-  PV forecast from another adapter.
-- Writable states are exposed to Lovelace as `input_number`/`input_select`/`switch` when the Lovelace integration is
-  enabled; enum registers (e.g. ESS mode) get state texts.
-- 9 new Lovelace cards: today, battery, day curve, history, status, surplus traffic light, Dynamic ESS, control,
-  mini tile. Visual card editor and German/English texts for the new cards.
-- Compact flow card: up to two own consumers (e.g. heat pump), tap a circle for details, alarm badge.
-- The Lovelace integration additionally installs `victronsimple-dashboard.yaml` with a complete view.
-
-### 0.7.1
-
-- New Lovelace card `custom:victronsimple-flow-hub`: PV, house, grid, EV charger and battery around a central hub with
-  progress rings and animated energy flow (light and dark theme).
-- New state `dashboard.ev_power` (sum of all detected Victron EV chargers).
-- The Lovelace integration also installs the YAML example `victronsimple-flow-hub.yaml`.
-
-### 0.7.0
-
-- Writable Victron registers are created as regular writable states: GX relays, VE.Bus mode, AC input current
-  limit, ESS phase setpoints and flags, solar charger on/off, EV charger control.
-- New **Own registers** table for additional registers (read and optional write); replaces the raw write channel.
-- Removed `raw.write.*` (deleted automatically on upgrade).
-- Lovelace integration is optional (one checkbox), never restarts the Lovelace instance and never deletes files.
-- States are only written when their value changed (much lower load on the states database and history adapters).
-- State names and descriptions are available in English and German; complete admin translations.
-- Fixed: duplicate solar charger states `pv_power`/`user_yield`, overlapping Dynamic ESS register 5429, missing
-  shutdown handling for grouped reads, hard coded version in the JSON snapshot, poll interval 5000 ms was silently
-  changed to 2000 ms.
-- Added integration tests based on `@iobroker/testing`.
-
-### 0.6.13
-
-- Fixed GitHub workflow metadata so the adapter-tests job explicitly covers Node.js 20 and 22.
-- Kept runtime metadata on Node.js 22 while making the workflow tolerant of npm engine warnings during the required Node.js 20 check.
-- Added a checker-compatible old changelog file and link without publishing it to npm.
-
-### 0.6.12
-
-- Set package engine back to Node.js `>=22` to satisfy the current ioBroker checker recommendation.
-- Updated GitHub Actions so the `adapter-tests` job uses a matrix with Node.js 20 and 22.
-- Moved the maintained changelog fully into `README.md` and removed standalone changelog files from the package.
-- Added complete `common.news` translations for the current release.
-- Kept the robust Unit-ID scan, timeout handling and clean unload behavior.
-
-### 0.6.11
-
-- Validated `package.json` and `io-package.json` metadata.
-- Kept robust Unit-ID scan, timeout handling and clean unload behavior.
-
-### 0.6.10
-
-- Removed the premature release-script setup because the repository is not using the full release-script workflow yet.
-- Removed invalid root-level responsive attributes from `admin/jsonConfig.json`.
-
-### 0.6.9
-
-- Added responsive Admin configuration sizing.
-- Added README changelog entries for checker compatibility.
-
-### 0.6.8
-
-- Added debug logging per checked Unit-ID.
-- Added per Unit-ID timeout/error handling so scanning continues when a Unit-ID does not answer.
-- Added clean cancellation of running scans and polls during unload/terminate.
-
-### 0.6.7
-
-- Fixed the Modbus TCP connect crash under Node.js 22 by correcting timer cleanup in the Modbus client.
 
 [Older changelogs can be found there](CHANGELOG_OLD.md)
 
