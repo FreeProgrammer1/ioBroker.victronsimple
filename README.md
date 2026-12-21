@@ -198,6 +198,7 @@ yellow from `yellow_w` (300 W).
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+
 ### 0.9.10
 
 - Updated minimum `js-controller` dependency to `7.0.7`.
