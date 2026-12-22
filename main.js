@@ -275,7 +275,7 @@ class VictronSimple extends utils.Adapter {
                 type,
                 scale,
                 unit: unit || undefined,
-                role: row.writable ? (unit === 'W' ? 'level.power' : 'level') : unit === 'W' ? 'value.power' : 'value',
+                role: row.writable === true ? 'level' : unit === 'W' ? 'value.power' : 'value',
                 write: row.writable === true,
                 descriptionEn: `User defined register ${address} on Unit-ID ${unitId} (${type}, scale ${scale}).`,
                 descriptionDe: `Benutzerdefiniertes Register ${address} auf Unit-ID ${unitId} (${type}, Faktor ${scale}).`

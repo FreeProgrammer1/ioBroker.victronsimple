@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "victronsimple",
-    "version": "0.9.10",
+    "version": "0.9.11",
     "titleLang": {
       "en": "Victron Simple",
       "de": "Victron Simple",
@@ -68,6 +68,19 @@
       }
     ],
     "news": {
+      "0.9.11": {
+        "en": "Corrected object roles for power setpoints, BatteryLife, numeric alarms and Dynamic ESS status codes.",
+        "de": "Objektrollen für Leistungssollwerte, BatteryLife, numerische Alarme und Dynamic-ESS-Statuscodes korrigiert.",
+        "ru": "Исправлены роли объектов для уставок мощности, BatteryLife, числовых сигналов тревоги и кодов состояния Dynamic ESS.",
+        "pt": "Corrigidas as funções dos objetos para referências de potência, BatteryLife, alarmes numéricos e códigos de estado do Dynamic ESS.",
+        "nl": "Objectrollen voor vermogensinstellingen, BatteryLife, numerieke alarmen en statuscodes van Dynamic ESS gecorrigeerd.",
+        "fr": "Correction des rôles des objets pour les consignes de puissance, BatteryLife, les alarmes numériques et les codes d’état Dynamic ESS.",
+        "it": "Corretti i ruoli degli oggetti per i setpoint di potenza, BatteryLife, gli allarmi numerici e i codici di stato di Dynamic ESS.",
+        "es": "Se corrigieron los roles de los objetos para consignas de potencia, BatteryLife, alarmas numéricas y códigos de estado de Dynamic ESS.",
+        "pl": "Poprawiono role obiektów dla nastaw mocy, BatteryLife, alarmów liczbowych i kodów stanu Dynamic ESS.",
+        "uk": "Виправлено ролі об’єктів для заданих значень потужності, BatteryLife, числових сигналів тривоги та кодів стану Dynamic ESS.",
+        "zh-cn": "修正了功率设定值、BatteryLife、数字报警和 Dynamic ESS 状态码的对象角色。"
+      },
       "0.9.10": {
         "en": "Updated minimum js-controller dependency to 7.0.7.",
         "de": "Mindestabhängigkeit für js-controller auf 7.0.7 aktualisiert.",
@@ -119,32 +132,6 @@
         "pl": "Zakończono zmianę nazwy na victronsimple dla kart Lovelace, ikony i metadanych pakietu. Ujednolicono wersje.",
         "uk": "Завершено перейменування на victronsimple для карток Lovelace, піктограми та метаданих пакета. Версії узгоджено.",
         "zh-cn": "已将 Lovelace 卡片、图标和软件包元数据统一重命名为 victronsimple，并统一版本号。"
-      },
-      "0.9.6": {
-        "en": "Started renaming the adapter to victronsimple.",
-        "de": "Umbenennung des Adapters in victronsimple begonnen.",
-        "ru": "Начато переименование адаптера в victronsimple.",
-        "pt": "Iniciada a alteração do nome do adaptador para victronsimple.",
-        "nl": "Begonnen met het hernoemen van de adapter naar victronsimple.",
-        "fr": "Début du renommage de l’adaptateur en victronsimple.",
-        "it": "Avviata la rinomina dell’adattatore in victronsimple.",
-        "es": "Se inició el cambio de nombre del adaptador a victronsimple.",
-        "pl": "Rozpoczęto zmianę nazwy adaptera na victronsimple.",
-        "uk": "Розпочато перейменування адаптера на victronsimple.",
-        "zh-cn": "开始将适配器重命名为 victronsimple。"
-      },
-      "0.9.5": {
-        "en": "Fixed repository checker compatibility by relocating the internal object translation dictionary.",
-        "de": "Kompatibilität mit dem Repository Checker durch Verlagerung der internen Objektübersetzungen korrigiert.",
-        "ru": "Исправлена совместимость с Repository Checker: перемещён внутренний словарь переводов объектов.",
-        "pt": "Corrigida a compatibilidade com o Repository Checker ao mover o dicionário interno de traduções de objetos.",
-        "nl": "Compatibiliteit met de Repository Checker hersteld door het interne woordenboek voor objectvertalingen te verplaatsen.",
-        "fr": "Compatibilité avec Repository Checker corrigée en déplaçant le dictionnaire interne de traduction des objets.",
-        "it": "Corretta la compatibilità con Repository Checker spostando il dizionario interno delle traduzioni degli oggetti.",
-        "es": "Corregida la compatibilidad con Repository Checker al mover el diccionario interno de traducciones de objetos.",
-        "pl": "Poprawiono zgodność z Repository Checker przez przeniesienie wewnętrznego słownika tłumaczeń obiektów.",
-        "uk": "Виправлено сумісність із Repository Checker шляхом перенесення внутрішнього словника перекладів об’єктів.",
-        "zh-cn": "移动内部对象翻译字典，修复与 Repository Checker 的兼容性。"
       }
     },
     "licenseInformation": {

@@ -204,6 +204,10 @@ yellow from `yellow_w` (300 W).
     ### **WORK IN PROGRESS**
 -->
 
+### 0.9.11
+
+- Corrected object roles for power setpoints, BatteryLife, numeric alarms and Dynamic ESS status codes. Register addresses, data types and write permissions are unchanged.
+
 ### 0.9.10
 
 - Updated minimum `js-controller` dependency to `7.0.7`.
