@@ -64,3 +64,34 @@ describe('register map', () => {
         assert.throws(() => encodeValue(-1, { type: 'uint16', scale: 1 }));
     });
 });
+
+describe('Victron object roles', () => {
+    it('keeps numeric alarm codes and Dynamic ESS flags read-only', () => {
+        for (const [, list] of lists) {
+            for (const def of list) {
+                const c = stateCommon(def, Boolean(def.write));
+                if (c.role.startsWith('indicator')) {
+                    assert.equal(c.type, 'boolean', def.id);
+                }
+                if (['dynamic_ess_active', 'dynamic_ess_allow_grid_feed_in', 'dynamic_ess_available', 'alarm'].includes(def.id)) {
+                    assert.equal(c.role, 'value.state', def.id);
+                    assert.equal(c.type, 'number', def.id);
+                    assert.equal(c.write, false, def.id);
+                }
+            }
+        }
+    });
+
+    it('uses level for writable watt setpoints and BatteryLife', () => {
+        for (const [, list] of lists) {
+            for (const def of list) {
+                if ((def.unit === 'W' && def.write) || def.id === 'battery_life_state') {
+                    const c = stateCommon(def, Boolean(def.write));
+                    assert.equal(c.type, 'number', def.id);
+                    assert.equal(c.role, 'level', def.id);
+                    assert.equal(c.write, true, def.id);
+                }
+            }
+        }
+    });
+});
