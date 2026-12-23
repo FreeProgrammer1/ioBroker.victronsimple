@@ -1,0 +1,28 @@
+# Victron dashboard view - paste into Lovelace: Edit dashboard > Raw configuration editor > views
+title: Energy
+path: energy
+icon: mdi:solar-power
+cards:
+  - type: vertical-stack
+    cards:
+      - type: custom:victronsimple-status
+      - type: custom:victronsimple-flow-hub
+        pv_peak_w: 10000
+        show_ev: auto
+        # consumers:
+        #   - name: Heat pump
+        #     entity: sensor.heat_pump_power
+        #     icon: heatpump
+      - type: custom:victronsimple-mini
+  - type: vertical-stack
+    cards:
+      - type: custom:victronsimple-today
+      - type: custom:victronsimple-day-chart
+      - type: custom:victronsimple-history
+  - type: vertical-stack
+    cards:
+      - type: custom:victronsimple-battery
+      - type: custom:victronsimple-surplus
+      - type: custom:victronsimple-dess
+        # price_entity: sensor.tibber_price
+      - type: custom:victronsimple-control

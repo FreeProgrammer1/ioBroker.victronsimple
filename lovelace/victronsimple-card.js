@@ -1,6 +1,6 @@
 /*
  * Victron Simple Lovelace cards
- * Version: 0.9.7
+ * Version: 0.9.12
  *
  * This card reads the live values directly from dashboard.* states.
  * No payload_json, no view.*, no fuzzy fallback between AC and Essential.
@@ -34,13 +34,13 @@ class VictronSimpleDashboardDirectBase extends HTMLElement {
       house_total: [`${p}_house_total`, `victronsimple.0.${d}.house_total`],
 
       // HARD SEPARATION:
-      // AC-Lasten only read dashboard.ac_loads_*
+      // AC loads only read dashboard.ac_loads_*
       ac_loads_total: [`${p}_ac_loads_total`, `victronsimple.0.${d}.ac_loads_total`],
       ac_loads_l1: [`${p}_ac_loads_l1`, `victronsimple.0.${d}.ac_loads_l1`],
       ac_loads_l2: [`${p}_ac_loads_l2`, `victronsimple.0.${d}.ac_loads_l2`],
       ac_loads_l3: [`${p}_ac_loads_l3`, `victronsimple.0.${d}.ac_loads_l3`],
 
-      // Essentielle Lasten only read dashboard.essential_loads_*
+      // Essential loads only read dashboard.essential_loads_*
       essential_loads_total: [`${p}_essential_loads_total`, `victronsimple.0.${d}.essential_loads_total`],
       essential_loads_l1: [`${p}_essential_loads_l1`, `victronsimple.0.${d}.essential_loads_l1`],
       essential_loads_l2: [`${p}_essential_loads_l2`, `victronsimple.0.${d}.essential_loads_l2`],
@@ -60,8 +60,8 @@ class VictronSimpleDashboardDirectBase extends HTMLElement {
   static getStubConfig() {
     return {
       type: 'custom:victronsimple-flow',
-      title: 'Energiefluss',
-      subtitle: 'Victron Haussteuerung',
+      title: '',
+      subtitle: 'Victron Simple',
       show_details: true,
       show_debug: false,
       values: VictronSimpleDashboardDirectBase.DEFAULT_VALUES
@@ -70,8 +70,8 @@ class VictronSimpleDashboardDirectBase extends HTMLElement {
 
   setConfig(config) {
     this._config = Object.assign({
-      title: 'Energiefluss',
-      subtitle: 'Victron Haussteuerung',
+      title: '',
+      subtitle: 'Victron Simple',
       show_details: true,
       show_debug: false,
       transparent_background: true,
@@ -142,7 +142,7 @@ class VictronSimpleDashboardDirectBase extends HTMLElement {
         return this._hass.states[entityId];
       }
     }
-    this._resolved[key] = `NICHT GEFUNDEN: ${candidates.join(' | ')}`;
+    this._resolved[key] = `${this._lang() === 'de' ? 'Nicht gefunden' : 'Not found'}: ${candidates.join(' | ')}`;
     return null;
   }
 
@@ -173,6 +173,14 @@ class VictronSimpleDashboardDirectBase extends HTMLElement {
     return nums.reduce((a, b) => a + b, 0);
   }
 
+  _status(key, power, labels, keys) {
+    // Older versions supplied localized text. Fall back to the signed power in that case.
+    const index = labels.indexOf(this._text(key));
+    if (index >= 0) return this._t(keys[index]);
+    if (power == null) return '—';
+    return this._t(keys[power < 0 ? 0 : power > 0 ? 1 : 2]);
+  }
+
   _values() {
     const grid = this._num('grid_total');
     const batteryPower = this._num('battery_power');
@@ -194,7 +202,7 @@ class VictronSimpleDashboardDirectBase extends HTMLElement {
       gridL1: this._num('grid_l1'),
       gridL2: this._num('grid_l2'),
       gridL3: this._num('grid_l3'),
-      gridStatus: this._text('grid_status', grid < 0 ? 'Einspeisung' : grid > 0 ? 'Netzbezug' : 'Ausgeglichen'),
+      gridStatus: this._status('grid_status', grid, ['Feed-in', 'Grid import', 'Balanced'], ['grid_export', 'grid_import', 'balanced']),
       pvTotal: this._num('pv_total'),
       pvAc: this._num('pv_ac'),
       pvAcL1: this._num('pv_ac_l1'),
@@ -209,7 +217,7 @@ class VictronSimpleDashboardDirectBase extends HTMLElement {
       batteryVoltage: this._num('battery_voltage'),
       batteryCurrent: this._num('battery_current'),
       batteryTemp: this._num('battery_temperature'),
-      batteryStatus: this._text('battery_status', batteryPower > 0 ? 'Laden' : batteryPower < 0 ? 'Entladen' : 'Standby'),
+      batteryStatus: this._status('battery_status', batteryPower, ['Discharging', 'Charging', 'Standby'], ['discharge', 'charge', 'standby']),
       surplus: this._num('surplus')
     };
   }
@@ -219,14 +227,14 @@ class VictronSimpleDashboardDirectBase extends HTMLElement {
     const n = Number(value);
     const sign = signed && n > 0 ? '+' : '';
     const abs = Math.abs(n);
-    if (abs >= 10000) return `${sign}${(n / 1000).toFixed(1).replace('.', ',')} kW`;
-    if (abs >= 1000) return `${sign}${(n / 1000).toFixed(2).replace('.', ',')} kW`;
-    return `${sign}${n.toFixed(this._config.decimals ?? 0).replace('.', ',')} W`;
+    if (abs >= 10000) return `${sign}${(n / 1000).toFixed(1).replace('.', this._lang() === 'de' ? ',' : '.')} kW`;
+    if (abs >= 1000) return `${sign}${(n / 1000).toFixed(2).replace('.', this._lang() === 'de' ? ',' : '.')} kW`;
+    return `${sign}${n.toFixed(this._config.decimals ?? 0).replace('.', this._lang() === 'de' ? ',' : '.')} W`;
   }
   _fmtAbsPower(value) { return value === null || value === undefined ? '—' : this._fmtPower(Math.abs(Number(value))); }
-  _fmtPercent(value) { return value === null || value === undefined || !Number.isFinite(Number(value)) ? '—' : `${Number(value).toFixed(0).replace('.', ',')}%`; }
-  _fmtVoltage(value) { return value === null || value === undefined || !Number.isFinite(Number(value)) ? '—' : `${Number(value).toFixed(2).replace('.', ',')} V`; }
-  _fmtCurrent(value) { return value === null || value === undefined || !Number.isFinite(Number(value)) ? '—' : `${Number(value).toFixed(1).replace('.', ',')} A`; }
+  _fmtPercent(value) { return value === null || value === undefined || !Number.isFinite(Number(value)) ? '—' : `${Number(value).toFixed(0).replace('.', this._lang() === 'de' ? ',' : '.')}%`; }
+  _fmtVoltage(value) { return value === null || value === undefined || !Number.isFinite(Number(value)) ? '—' : `${Number(value).toFixed(2).replace('.', this._lang() === 'de' ? ',' : '.')} V`; }
+  _fmtCurrent(value) { return value === null || value === undefined || !Number.isFinite(Number(value)) ? '—' : `${Number(value).toFixed(1).replace('.', this._lang() === 'de' ? ',' : '.')} A`; }
 
   _timeText(v) {
     const ts = v && Number.isFinite(Number(v.lastUpdateMs)) ? Number(v.lastUpdateMs) : null;
@@ -267,23 +275,27 @@ class VictronSimpleDashboardDirectBase extends HTMLElement {
     const ac = Number(v.acTotal) || 0;
     const ess = Number(v.essTotal) || 0;
 
+    const system = this._t('system_label');
+    const flow = (power, threshold, label) => Math.abs(power) < threshold
+      ? `${label} ${this._t('standby')}`
+      : power > 0 ? `${label} → ${system}` : `${system} → ${label}`;
     return {
-      pv: pv > 5 ? 'PV → Anlage' : 'PV inaktiv',
-      ac: ac > 5 ? 'Anlage → AC-Lasten' : 'AC-Lasten 0 W',
-      ess: ess > 5 ? 'Anlage → Essentielle Lasten' : 'Essentielle Lasten 0 W',
-      grid: Math.abs(grid) < 15 ? 'Netz Standby' : grid > 0 ? 'Netz → Anlage' : 'Anlage → Netz',
-      batt: Math.abs(batt) < 25 ? 'Akku Standby' : batt > 0 ? 'Anlage → Akku' : 'Akku → Anlage'
+      pv: pv > 5 ? `PV → ${system}` : this._t('pv_idle'),
+      ac: ac > 5 ? `${system} → ${this._t('ac_loads')}` : `${this._t('ac_loads')} 0 W`,
+      ess: ess > 5 ? `${system} → ${this._t('essential_loads')}` : `${this._t('essential_loads')} 0 W`,
+      grid: flow(grid, 15, this._t('grid')),
+      batt: flow(-batt, 25, this._t('battery'))
     };
   }
 
   _debugHtml(v) {
     if (!this._config.show_debug) return '';
     const keys = ['ac_loads_total','ac_loads_l1','ac_loads_l2','ac_loads_l3','essential_loads_total','essential_loads_l1','essential_loads_l2','essential_loads_l3'];
-    return `<div class="debug">${keys.map(k => `${k} => ${this._resolved[k] || '?'} => ${this._raw(k) ?? '—'}`).join('\n')}</div>`;
+    return `<div class="debug">${keys.map(k => `${k} => ${this._esc(this._resolved[k] || '?')} => ${this._esc(String(this._raw(k) ?? '—'))}`).join('\n')}</div>`;
   }
 
   _renderNoData() {
-    this.shadowRoot.innerHTML = `<style>${this._baseStyles()}</style><ha-card><div class="wrap"><div class="box"><div class="title">Keine Livewerte</div><div class="sub">dashboard.* Sensoren nicht gefunden</div>${this._debugHtml({})}</div></div></ha-card>`;
+    this.shadowRoot.innerHTML = `<style>${this._baseStyles()}</style><ha-card><div class="wrap"><div class="box"><div class="title">${this._t('no_data')}</div><div class="sub">${this._t('no_dashboard')}</div>${this._debugHtml({})}</div></div></ha-card>`;
   }
 
   _renderNow() {}
@@ -299,14 +311,14 @@ class VictronSimpleFlowCard extends VictronSimpleDashboardDirectBase {
         .grid{display:grid;grid-template-columns:1fr;gap:22px}
         @media(min-width:900px){.grid{grid-template-columns:1fr 1fr 1fr}.wide{grid-column:span 2}}
       </style>
-      <ha-card><div class="wrap"><div class="head"><h3>${this._config.title || 'Energiefluss'}<small>${this._config.subtitle || 'Victron Haussteuerung'}</small></h3><div class="live">Live ${this._timeText(v)}</div></div>
+      <ha-card><div class="wrap"><div class="head"><h3>${this._esc(this._config.title || this._t('energy_flow'))}<small>${this._esc(this._config.subtitle || 'Victron Simple')}</small></h3><div class="live">Live ${this._timeText(v)}</div></div>
       <div class="grid">
-        <section class="box"><div class="title">⚡ Netz</div><div class="main">${this._fmtAbsPower(v.grid)}</div><div class="sub">${v.gridStatus}</div>${this._phaseRows([['L1', v.gridL1], ['L2', v.gridL2], ['L3', v.gridL3]])}</section>
-        <section class="box"><div class="title">☀ Solarertrag</div><div class="main">${this._fmtPower(v.pvTotal)}</div><div class="sub">Erzeugung</div><div class="kv"><span>PV AC</span><b>${this._fmtPower(v.pvAc)}</b></div><div class="kv"><span>PV DC</span><b>${this._fmtPower(v.pvDc)}</b></div></section>
-        <section class="box"><div class="title">▣ Batterie</div><div class="main">${this._fmtPercent(v.batterySoc)}</div><div class="sub">${v.batteryStatus}</div><div class="footer ${v.batteryPower > 0 ? 'charge' : ''}">${battFooter}</div></section>
-        <section class="box"><div class="title">➜ PV-Überschuss</div><div class="main" style="color:#78e27a">${this._fmtPower(v.surplus, true)}</div></section>
-        <section class="box"><div class="title">∿ AC-Lasten</div><div class="main">${this._fmtPower(v.acTotal)}</div>${this._phaseRows([['L1', v.acL1], ['L2', v.acL2], ['L3', v.acL3]])}</section>
-        <section class="box"><div class="title">⊙ Essentielle Lasten</div><div class="main">${this._fmtPower(v.essTotal)}</div>${this._phaseRows([['L1', v.essL1], ['L2', v.essL2], ['L3', v.essL3]])}</section>
+        <section class="box"><div class="title">⚡ ${this._t('grid')}</div><div class="main">${this._fmtAbsPower(v.grid)}</div><div class="sub">${v.gridStatus}</div>${this._phaseRows([['L1', v.gridL1], ['L2', v.gridL2], ['L3', v.gridL3]])}</section>
+        <section class="box"><div class="title">☀ ${this._t('pv_yield')}</div><div class="main">${this._fmtPower(v.pvTotal)}</div><div class="sub">${this._t('production')}</div><div class="kv"><span>PV AC</span><b>${this._fmtPower(v.pvAc)}</b></div><div class="kv"><span>PV DC</span><b>${this._fmtPower(v.pvDc)}</b></div></section>
+        <section class="box"><div class="title">▣ ${this._t('battery')}</div><div class="main">${this._fmtPercent(v.batterySoc)}</div><div class="sub">${v.batteryStatus}</div><div class="footer ${v.batteryPower > 0 ? 'charge' : ''}">${battFooter}</div></section>
+        <section class="box"><div class="title">➜ ${this._t('pv_surplus_label')}</div><div class="main" style="color:#78e27a">${this._fmtPower(v.surplus, true)}</div></section>
+        <section class="box"><div class="title">∿ ${this._t('ac_loads')}</div><div class="main">${this._fmtPower(v.acTotal)}</div>${this._phaseRows([['L1', v.acL1], ['L2', v.acL2], ['L3', v.acL3]])}</section>
+        <section class="box"><div class="title">⊙ ${this._t('essential_loads')}</div><div class="main">${this._fmtPower(v.essTotal)}</div>${this._phaseRows([['L1', v.essL1], ['L2', v.essL2], ['L3', v.essL3]])}</section>
       </div>${this._debugHtml(v)}</div></ha-card>`;
   }
 }
@@ -363,7 +375,7 @@ class VictronSimpleFlowCircleCard extends VictronSimpleDashboardDirectBase {
         }
       </style>
       <ha-card><div class="wrap">
-        <div class="head"><h3>${this._config.title || 'Energiefluss'}<small>${this._config.subtitle || 'Victron Simple Kreis'} · Richtung aus dashboard.*</small></h3><div class="live">Live ${this._timeText(v)}</div></div>
+        <div class="head"><h3>${this._esc(this._config.title || this._t('energy_flow'))}<small>${this._esc(this._config.subtitle || 'Victron Simple')} · ${this._t('directions')}</small></h3><div class="live">Live ${this._timeText(v)}</div></div>
         <div class="circle-wrap">
           <div class="circle-bg"></div>
           <div class="flow f-pv${pvIdle}" title="${flow.pv}"></div>
@@ -379,17 +391,17 @@ class VictronSimpleFlowCircleCard extends VictronSimpleDashboardDirectBase {
           <div class="flow-label fl-batt">${flow.batt}</div>
 
           <section class="node pv"><div><div class="title">PV</div><div class="main">${this._fmtPower(v.pvTotal)}</div><div class="sub">AC ${this._fmtPower(v.pvAc)} · DC ${this._fmtPower(v.pvDc)}</div></div></section>
-          <section class="node gridnode"><div><div class="title">Netz</div><div class="main">${this._fmtAbsPower(v.grid)}</div><div class="sub">${v.gridStatus}</div>${this._phaseRows([['L1', v.gridL1], ['L2', v.gridL2], ['L3', v.gridL3]])}</div></section>
-          <section class="node acnode"><div><div class="title">AC-Lasten</div><div class="main">${this._fmtPower(v.acTotal)}</div><div class="sub">dashboard.ac_loads_*</div>${this._phaseRows([['L1', v.acL1], ['L2', v.acL2], ['L3', v.acL3]])}</div></section>
-          <section class="node essential"><div><div class="title">Essentiell</div><div class="main">${this._fmtPower(v.essTotal)}</div><div class="sub">dashboard.essential_loads_*</div>${this._phaseRows([['L1', v.essL1], ['L2', v.essL2], ['L3', v.essL3]])}</div></section>
-          <section class="node batt"><div><div class="title">Akku</div><div class="main">${this._fmtAbsPower(v.batteryPower)}</div><div class="sub">${this._fmtPercent(v.batterySoc)} · ${v.batteryStatus}</div><div class="footer">${battFooter}</div></div></section>
-          <div class="hub">∿<small>Anlage</small></div>
+          <section class="node gridnode"><div><div class="title">${this._t('grid')}</div><div class="main">${this._fmtAbsPower(v.grid)}</div><div class="sub">${v.gridStatus}</div>${this._phaseRows([['L1', v.gridL1], ['L2', v.gridL2], ['L3', v.gridL3]])}</div></section>
+          <section class="node acnode"><div><div class="title">${this._t('ac_loads')}</div><div class="main">${this._fmtPower(v.acTotal)}</div><div class="sub">dashboard.ac_loads_*</div>${this._phaseRows([['L1', v.acL1], ['L2', v.acL2], ['L3', v.acL3]])}</div></section>
+          <section class="node essential"><div><div class="title">${this._t('essential_label')}</div><div class="main">${this._fmtPower(v.essTotal)}</div><div class="sub">dashboard.essential_loads_*</div>${this._phaseRows([['L1', v.essL1], ['L2', v.essL2], ['L3', v.essL3]])}</div></section>
+          <section class="node batt"><div><div class="title">${this._t('battery')}</div><div class="main">${this._fmtAbsPower(v.batteryPower)}</div><div class="sub">${this._fmtPercent(v.batterySoc)} · ${v.batteryStatus}</div><div class="footer">${battFooter}</div></div></section>
+          <div class="hub">∿<small>${this._t('system_label')}</small></div>
           <div class="legend">
             <div><span>PV</span><b>${this._fmtPower(v.pvTotal)}</b></div>
-            <div><span>Netz</span><b>${this._fmtPower(v.grid, true)}</b></div>
-            <div><span>Akku</span><b>${this._fmtPower(v.batteryPower, true)}</b></div>
+            <div><span>${this._t('grid')}</span><b>${this._fmtPower(v.grid, true)}</b></div>
+            <div><span>${this._t('battery')}</span><b>${this._fmtPower(v.batteryPower, true)}</b></div>
             <div><span>AC</span><b>${this._fmtPower(v.acTotal)}</b></div>
-            <div><span>Essentiell</span><b>${this._fmtPower(v.essTotal)}</b></div>
+            <div><span>${this._t('essential_label')}</span><b>${this._fmtPower(v.essTotal)}</b></div>
           </div>
         </div>
         ${this._debugHtml(v)}
@@ -409,6 +421,8 @@ const VXS_COLORS = {
 
 const VXS_TEXT = {
   de: {
+    balanced: 'Ausgeglichen', pv_surplus_label: 'PV-Überschuss', system_label: 'Anlage', essential_label: 'Essentiell',
+    directions: 'Richtung aus dashboard.*', pv_idle: 'PV inaktiv', no_dashboard: 'Keine dashboard.*-Sensoren gefunden',
     energy_flow: 'Energiefluss', production: 'Erzeugung', consumption: 'Verbrauch', grid: 'Netz', import: 'Bezug',
     export: 'Einspeisung', ev: 'Wallbox', charging: 'Lädt', charge: 'Laden', discharge: 'Entladen', standby: 'Standby',
     battery: 'Akku', today: 'Heute', month: 'Monat', year: 'Jahr', since_midnight: 'seit 00:00',
@@ -433,6 +447,8 @@ const VXS_TEXT = {
     pv_ac: 'PV AC', pv_dc: 'PV DC', on: 'Ein', off: 'Aus', not_configured: 'nicht konfiguriert'
   },
   en: {
+    balanced: 'Balanced', pv_surplus_label: 'PV surplus', system_label: 'System', essential_label: 'Essential',
+    directions: 'Direction from dashboard.*', pv_idle: 'PV idle', no_dashboard: 'No dashboard.* sensors found',
     energy_flow: 'Energy flow', production: 'Production', consumption: 'Consumption', grid: 'Grid', import: 'Import',
     export: 'Feed-in', ev: 'EV charger', charging: 'Charging', charge: 'Charging', discharge: 'Discharging', standby: 'Standby',
     battery: 'Battery', today: 'Today', month: 'Month', year: 'Year', since_midnight: 'since 00:00',
@@ -463,11 +479,11 @@ const VxsMixin = {
     const wanted = this._config && this._config.language;
     if (wanted === 'de' || wanted === 'en') return wanted;
     const hassLang = this._hass && (this._hass.language || (this._hass.locale && this._hass.locale.language));
-    const lang = String(hassLang || (typeof navigator !== 'undefined' ? navigator.language : 'de') || 'de').toLowerCase();
+    const lang = String(hassLang || (typeof navigator !== 'undefined' ? navigator.language : 'en') || 'en').toLowerCase();
     return lang.startsWith('de') ? 'de' : 'en';
   },
   _t(key, params = {}) {
-    const table = VXS_TEXT[this._lang()] || VXS_TEXT.de;
+    const table = VXS_TEXT[this._lang()] || VXS_TEXT.en;
     let text = table[key] ?? VXS_TEXT.en[key] ?? key;
     for (const [name, value] of Object.entries(params)) text = text.replace(`{${name}}`, value);
     return text;
@@ -653,7 +669,7 @@ class VictronSimpleCardEditor extends HTMLElement {
   set hass(hass) { this._hass = hass; }
   setConfig(config) { this._config = { ...config }; this._render(); }
   _lang() {
-    const l = String((this._hass && this._hass.language) || navigator.language || 'de').toLowerCase();
+    const l = String((this._hass && this._hass.language) || navigator.language || 'en').toLowerCase();
     return l.startsWith('de') ? 'de' : 'en';
   }
   _render() {
@@ -719,7 +735,7 @@ class VictronSimpleFlowHubCard extends VictronSimpleDashboardDirectBase {
       { name: 'pv_peak_w', type: 'number', default: 10000, step: 100, label: { de: 'PV-Spitzenleistung (W)', en: 'PV peak power (W)' } },
       { name: 'show_ev', type: 'select', default: 'auto', label: { de: 'Wallbox anzeigen', en: 'Show EV charger' }, options: [{ value: 'auto', label: { de: 'Automatisch', en: 'Automatic' } }, { value: 'true', label: { de: 'Immer', en: 'Always' } }, { value: 'false', label: { de: 'Nie', en: 'Never' } }] },
       { name: 'subtract_ev_from_house', type: 'boolean', label: { de: 'Wallbox vom Hausverbrauch abziehen', en: 'Subtract EV charger from house' } },
-      { name: 'consumers', type: 'json', label: { de: 'Weitere Verbraucher (JSON, max. 2)', en: 'Additional consumers (JSON, max. 2)' }, placeholder: '[{"name":"Wärmepumpe","entity":"sensor.waermepumpe_leistung","icon":"heatpump"}]' },
+      { name: 'consumers', type: 'json', label: { de: 'Weitere Verbraucher (JSON, max. 2)', en: 'Additional consumers (JSON, max. 2)' }, placeholder: '[{"name":"Heat pump","entity":"sensor.heat_pump_power","icon":"heatpump"}]' },
       VXS_LANGUAGE_FIELD,
       VXS_BG_FIELD
     ];
@@ -1544,18 +1560,18 @@ class VictronSimpleMiniCard extends VictronSimpleModernBase {
 
 /* ---------------------------------------------------------------- registration */
 const VXS_CARDS = [
-  ['victronsimple-flow', VictronSimpleFlowCard, 'Victron Simple Energiefluss', 'Liest direkt dashboard.* Werte. AC und Essential sind hart getrennt.'],
-  ['victronsimple-flow-circle', VictronSimpleFlowCircleCard, 'Victron Simple Kreis mit Stromrichtung', 'Kreis-Ansicht mit animierten Richtungsflüssen aus dashboard.* Werten.'],
-  ['victronsimple-flow-hub', VictronSimpleFlowHubCard, 'Victron Energiefluss kompakt', 'PV, Haus, Netz, Wallbox, Akku und eigene Verbraucher mit animiertem Energiefluss.'],
-  ['victronsimple-today', VictronSimpleTodayCard, 'Victron Energie heute / Monat / Jahr', 'Tageswerte in kWh, Autarkie, Eigenverbrauch und Ersparnis.'],
-  ['victronsimple-battery', VictronSimpleBatteryCard, 'Victron Akku', 'Ladezustand, Restlaufzeit, Gesundheit, Zyklen, Temperatur.'],
-  ['victronsimple-day-chart', VictronSimpleDayChartCard, 'Victron Tagesverlauf', 'PV, Verbrauch, Netz und Akku-Ladezustand über den Tag, mit Prognose.'],
-  ['victronsimple-history', VictronSimpleHistoryCard, 'Victron Historie', 'Tage eines Monats bzw. Monate eines Jahres als Balken.'],
-  ['victronsimple-status', VictronSimpleStatusCard, 'Victron Status', 'Verbindung, Alarme und Netzstatus.'],
-  ['victronsimple-surplus', VictronSimpleSurplusCard, 'Victron Überschuss-Ampel', 'Zeigt, ob jetzt ein guter Zeitpunkt für große Verbraucher ist.'],
-  ['victronsimple-dess', VictronSimpleDessCard, 'Victron Dynamic ESS', 'Modus, Strategie und Ziel-Ladezustand von Dynamic ESS.'],
-  ['victronsimple-control', VictronSimpleControlCard, 'Victron Steuerung', 'ESS-Modus, Mindest-SoC, Einspeisung, Relais und Wallbox mit Sicherheitsabfrage.'],
-  ['victronsimple-mini', VictronSimpleMiniCard, 'Victron Mini-Kachel', 'PV, Haus, Netz und Akku in einer Zeile.']
+  ['victronsimple-flow', VictronSimpleFlowCard, 'Victron Energy flow', 'Grid, solar, battery, AC loads and essential loads.'],
+  ['victronsimple-flow-circle', VictronSimpleFlowCircleCard, 'Victron Circular flow', 'Animated power flows from dashboard values.'],
+  ['victronsimple-flow-hub', VictronSimpleFlowHubCard, 'Victron Compact energy flow', 'PV, house, grid, EV charger, battery and additional loads.'],
+  ['victronsimple-today', VictronSimpleTodayCard, 'Victron Energy summary', 'Daily, monthly and yearly energy and savings.'],
+  ['victronsimple-battery', VictronSimpleBatteryCard, 'Victron Battery', 'Charge, time remaining, health, cycles and temperature.'],
+  ['victronsimple-day-chart', VictronSimpleDayChartCard, 'Victron Day chart', 'PV, consumption, grid, battery and forecast.'],
+  ['victronsimple-history', VictronSimpleHistoryCard, 'Victron History', 'Daily and monthly bar charts.'],
+  ['victronsimple-status', VictronSimpleStatusCard, 'Victron Status', 'Connection, alarms and grid status.'],
+  ['victronsimple-surplus', VictronSimpleSurplusCard, 'Victron PV surplus', 'When to run large loads.'],
+  ['victronsimple-dess', VictronSimpleDessCard, 'Victron Dynamic ESS', 'Mode, strategy and target state of charge.'],
+  ['victronsimple-control', VictronSimpleControlCard, 'Victron Controls', 'ESS, feed-in, relays and EV controls with confirmation.'],
+  ['victronsimple-mini', VictronSimpleMiniCard, 'Victron Mini', 'PV, house, grid and battery in one row.']
 ];
 if (!customElements.get('victronsimple-card-editor')) customElements.define('victronsimple-card-editor', VictronSimpleCardEditor);
 for (const [type, cls] of VXS_CARDS) {
