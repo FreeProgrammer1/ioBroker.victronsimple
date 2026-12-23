@@ -3442,16 +3442,16 @@
     "uk": "Стан додаткової картки потоку енергії Victron для ioBroker Lovelace",
     "zh-cn": "ioBroker Lovelace 可选 Victron 能量流卡片状态"
   },
-  "true when the card was copied into the lovelace instance": {
-    "ru": "Истина, когда карта скопирована в экземпляр Lovelace",
-    "pt": "Verdadeiro quando o cartão foi copiado para a instância Lovelace",
-    "nl": "Waar wanneer de kaart naar de Lovelace-instantie is gekopieerd",
-    "fr": "Vrai lorsque la carte a été copiée dans l'instance Lovelace",
-    "it": "Vero quando la scheda è stata copiata nell'istanza Lovelace",
-    "es": "Verdadero cuando la tarjeta se ha copiado en la instancia Lovelace",
-    "pl": "Prawda, gdy karta została skopiowana do instancji Lovelace",
-    "uk": "Істина, коли картку скопійовано в екземпляр Lovelace",
-    "zh-cn": "卡片复制到 Lovelace 实例后为 true"
+  "true when the lovelace card file exists": {
+    "ru": "Файл карты Lovelace существует.",
+    "pt": "O arquivo do cartão Lovelace existe.",
+    "nl": "Het bestand van de Lovelace-kaart bestaat.",
+    "fr": "Le fichier de la carte Lovelace existe.",
+    "it": "Il file della scheda Lovelace esiste.",
+    "es": "El archivo de la tarjeta Lovelace existe.",
+    "pl": "Plik karty Lovelace istnieje.",
+    "uk": "Файл картки Lovelace існує.",
+    "zh-cn": "Lovelace 卡片文件存在。"
   },
   "target path of the custom card in the lovelace instance": {
     "ru": "Целевой путь пользовательской карты в экземпляре Lovelace",
@@ -3464,16 +3464,16 @@
     "uk": "Цільовий шлях користувацької картки в екземплярі Lovelace",
     "zh-cn": "Lovelace 实例中自定义卡片的目标路径"
   },
-  "last error while installing or updating the lovelace card": {
-    "ru": "Последняя ошибка установки или обновления карты Lovelace",
-    "pt": "Último erro ao instalar ou atualizar o cartão Lovelace",
-    "nl": "Laatste fout bij installatie of update van de Lovelace-kaart",
-    "fr": "Dernière erreur lors de l'installation ou de la mise à jour de la carte Lovelace",
-    "it": "Ultimo errore durante installazione o aggiornamento della scheda Lovelace",
-    "es": "Último error al instalar o actualizar la tarjeta Lovelace",
-    "pl": "Ostatni błąd podczas instalacji lub aktualizacji karty Lovelace",
-    "uk": "Остання помилка встановлення або оновлення картки Lovelace",
-    "zh-cn": "安装或更新 Lovelace 卡片时的上次错误"
+  "last error checking the lovelace card": {
+    "ru": "Последняя ошибка проверки карты Lovelace.",
+    "pt": "Último erro na verificação do cartão Lovelace.",
+    "nl": "Laatste fout bij de controle van de Lovelace-kaart.",
+    "fr": "Dernière erreur de vérification de la carte Lovelace.",
+    "it": "Ultimo errore di verifica della scheda Lovelace.",
+    "es": "Último error al comprobar la tarjeta Lovelace.",
+    "pl": "Ostatni błąd podczas sprawdzania karty Lovelace.",
+    "uk": "Остання помилка перевірки картки Lovelace.",
+    "zh-cn": "上次检查 Lovelace 卡片时出现的错误。"
   },
   "synchronised live values for dashboards and the lovelace energy flow cards, all from the same poll cycle": {
     "ru": "Синхронизированные текущие значения для панелей и карт Lovelace из одного цикла опроса",
