@@ -142,3 +142,175 @@ describe('object translations', () => {
         assert.equal(adapter.writes.length, 1);
     });
 });
+
+describe('upgrade from 0.9.11', () => {
+    const oldAlarm = 'devices.unit_227.vebus.temperatur_sensor_alarm';
+    const newAlarm = 'devices.unit_227.vebus.temperature_sensor_alarm';
+    const state = custom => ({ type: 'state', common: { custom }, native: {} });
+
+    function withCleanup() {
+        const a = createMockAdapter();
+        a.delObjectAsync = async (id, opts) => {
+            assert.ok(!opts?.recursive);
+            assert.ok(!id.startsWith(a.namespace));
+            delete a.objects[id];
+        };
+        a.delForeignObjectAsync = () => assert.fail('foreign deletion');
+        return a;
+    }
+
+    it('migrates the alarm once and preserves user changes across rediscovery', async () => {
+        const a = withCleanup();
+        a.objects[oldAlarm] = state({ 'history.0': { enabled: true }, 'sql.0': { enabled: true } });
+        a.objects[newAlarm] = state({ 'sql.0': { enabled: false } });
+        await a.migrateTemperatureAlarm();
+        assert.equal(a.objects[newAlarm].common.name.en, 'Temperature sensor alarm');
+        assert.equal(a.objects[newAlarm].common.custom['history.0'].enabled, true);
+        assert.equal(a.objects[newAlarm].common.custom['sql.0'].enabled, false);
+        assert.ok(a.objects[oldAlarm]);
+        delete a.objects[newAlarm].common.custom['history.0'];
+        await a.createDeviceProfile(227, DEVICE_PROFILES.find(p => p.key === 'vebus'));
+        await a.migrateTemperatureAlarm();
+        assert.deepEqual(a.objects[newAlarm].common.custom, { 'sql.0': { enabled: false } });
+        assert.ok(a.objects[oldAlarm]);
+    });
+
+    it('keeps the previous alarm until the new object exists', async () => {
+        const a = withCleanup();
+        a.objects[oldAlarm] = state({});
+        const save = a.setObjectAsync.bind(a);
+        a.setObjectAsync = async () => { throw new Error('test failure'); };
+        await a.migrateTemperatureAlarm();
+        assert.ok(a.objects[oldAlarm]);
+        a.setObjectAsync = save;
+        await a.migrateTemperatureAlarm();
+        assert.ok(a.objects[newAlarm]);
+        assert.equal(a.objects[oldAlarm], undefined);
+    });
+
+    it('protects disabled custom settings and their parents during cleanup', async () => {
+        const a = withCleanup();
+        const warnings = [];
+        a.log.warn = message => warnings.push(message);
+        for (const id of ['raw', 'raw.write']) a.objects[id] = { type: 'channel', common: {} };
+        const ids = ['raw.write.keep', 'lovelace.lastRestart', 'custom.keep'];
+        for (const id of ids) a.objects[id] = state({ 'influxdb.0': { enabled: false } });
+        a.objects['raw.write.remove'] = state({});
+        a.objects['custom.remove'] = state();
+        await a.createBaseObjects();
+        await a.createCustomRegisterObjects();
+        await a.removeLegacyRawObjects();
+        for (const id of [...ids, 'raw', 'raw.write']) assert.ok(a.objects[id], id);
+        for (const id of ids) assert.ok(warnings.some(w => w.includes(id)));
+        assert.equal(a.objects['raw.write.remove'], undefined);
+        assert.equal(a.objects['custom.remove'], undefined);
+    });
+
+    it('preserves Lovelace names and disabled flags while clearing stale register limits', async () => {
+        const a = withCleanup();
+        a.config.installLovelaceCard = true;
+        const id = 'dashboard.grid_total';
+        const custom = { 'lovelace.0': { enabled: false, name: 'my_grid' } };
+        a.objects[id] = state(custom);
+        Object.assign(a.objects[id].common, { states: { 1: 'old' }, unit: 'W', min: 0, max: 1, step: 1 });
+        await a.ensureStateObject(id, { id: 'grid_total', name: 'Grid power' }, false);
+        assert.deepEqual(a.objects[id].common.custom, custom);
+        for (const key of ['states', 'unit', 'min', 'max', 'step']) assert.ok(!(key in a.objects[id].common));
+    });
+
+    it('checks card availability without installing or modifying files', async () => {
+        const a = withCleanup();
+        a.config.installLovelaceCard = true;
+        a.config.lovelaceInstance = 'lovelace.2';
+        const results = {};
+        a.setStateAsync = async (id, v) => { results[id] = v; };
+        a.fileExistsAsync = async (instance, path) => {
+            assert.equal(instance, 'lovelace.2');
+            assert.equal(path, 'cards/victronsimple-card.js');
+            return true;
+        };
+        await a.checkLovelaceCard();
+        assert.equal(results['lovelace.cardInstalled'], true);
+        a.fileExistsAsync = async () => false;
+        await a.checkLovelaceCard();
+        assert.equal(results['lovelace.cardInstalled'], false);
+        assert.match(results['lovelace.cardError'], /Upload/);
+    });
+
+    it('bounds timeouts and delays even for malformed persisted values', () => {
+        for (const [value, expected] of [
+            ...[NaN, Infinity, 'abc', ' ', -2, 0, true, {}].map(x => [x, [3000, 2000, 300000]]),
+            ['1', [500, 1000, 60000]], [1e15, [30000, 600000, 3600000]]
+        ]) {
+            const a = createMockAdapter();
+            a.config = { ...ioPackage.native, host: 'localhost', timeout: value, pollInterval: value, scanInterval: value };
+            a.normalizeConfig();
+            assert.deepEqual([a.config.timeout, a.config.pollInterval, a.config.scanInterval], expected);
+        }
+    });
+
+    it('uses only acknowledged forecasts at startup and on updates', async () => {
+        const a = createMockAdapter();
+        const id = 'test.0.forecast';
+        a.config.forecastTodayStateId = id;
+        a.config.forecastUnit = 'Wh';
+        a.subscribeForeignStatesAsync = async () => {};
+        a.getForeignStateAsync = async () => ({ val: 1234, ack: false });
+        await a.setupForecast();
+        assert.equal(a.forecastTodayKwh, null);
+        a.getForeignStateAsync = async () => ({ val: 3500, ack: true });
+        await a.setupForecast();
+        assert.equal(a.forecastTodayKwh, 3.5);
+        for (const ack of [false, undefined, 1]) await a.onStateChange(id, { val: 9000, ack });
+        assert.equal(a.forecastTodayKwh, 3.5);
+        await a.onStateChange(id, { val: 4800, ack: true });
+        assert.equal(a.forecastTodayKwh, 4.8);
+    });
+
+    it('writes consistent English status strings into both trees and their JSON', async () => {
+        const a = createMockAdapter();
+        const out = {};
+        a.setStateAsync = async (id, val) => { out[id] = val; };
+        a.updateDashboardExtras = a.updateStatistics = async () => {};
+        for (const [power, grid, battery] of [[100, 'Grid import', 'Charging'], [-100, 'Feed-in', 'Discharging'], [0, 'Balanced', 'Standby']]) {
+            await a.updateDashboardSnapshot({ gridTotal: power, batteryPower: power });
+            for (const path of ['view', 'dashboard']) {
+                assert.equal(out[path + '.grid_status'], grid);
+                assert.equal(out[path + '.battery_status'], battery);
+            }
+            for (const id of ['view.payload_json', 'dashboard.snapshot_json']) {
+                const data = JSON.parse(out[id]);
+                assert.equal(data.grid.status, grid);
+                assert.equal(data.battery.status, battery);
+            }
+        }
+    });
+
+    it('awaits both final writes and prevents a pending poll from rescheduling', async () => {
+        const a = createMockAdapter();
+        const timers = [];
+        a.setTimeout = cb => timers.push(cb);
+        a.clearTimeout = () => {};
+        let release;
+        a.pollOnce = () => new Promise(resolve => { release = resolve; });
+        a.schedulePolling();
+        const pending = timers.shift()();
+        assert.equal(timers.length, 0);
+        const writes = {};
+        a.stats = { today: { date: '2026-12-23' }, toJSON: () => ({ saved: true }) };
+        a.setStateAsync = async (id, val, ack) => {
+            await Promise.resolve();
+            writes[id] = [val, ack];
+        };
+        let finished = false;
+        await a.onUnload(() => {
+            assert.deepEqual(writes['info.connection'], [false, true]);
+            assert.deepEqual(writes['statistics.storage_json'], ['{"saved":true}', true]);
+            finished = true;
+        });
+        release();
+        await pending;
+        assert.ok(finished);
+        assert.equal(timers.length, 0);
+    });
+});
