@@ -215,15 +215,15 @@ values outside the configured ranges are rejected.
 `surplus = feed-in + battery charging power (once the battery SoC ≥ min_soc)`. Green from `green_w` (1500 W),
 yellow from `yellow_w` (300 W).
 
-<!--
-    Placeholder for the next version (at the beginning of the line):
-    ### **WORK IN PROGRESS**
--->
 ## Changelog
 <!--
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+
+### **WORK IN PROGRESS**
+
+- (FreeProgrammer1) Set up release automation for package versions, changelog entries and translated ioBroker news.
 
 ### 0.9.12
 
