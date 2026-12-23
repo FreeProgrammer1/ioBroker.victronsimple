@@ -8,7 +8,7 @@
 
 ## Victron Simple adapter for ioBroker
 
-Reads Victron Energy GX devices (Cerbo GX, Ekrano GX, Color Control, Venus OS on Raspberry Pi) via **Modbus TCP**
+Reads [Victron Energy](https://www.victronenergy.com/) GX devices (Cerbo GX, Ekrano GX, Color Control, Venus OS on Raspberry Pi) via **Modbus TCP**
 and provides all values as ioBroker states. Writable Victron registers (ESS, relays, VE.Bus mode, …) are created as
 writable states. An optional energy flow card for the ioBroker Lovelace adapter is included.
 
@@ -41,6 +41,23 @@ Multi RS, AC system), discovers the connected services automatically and calcula
 | Control | Allow write/control commands | Master switch for all writes. **Off by default** |
 | Control | Control Unit-ID, setpoint options, safety range | Safety range applies to every writable state with unit `W` |
 | Own registers | Table | Additional registers that the adapter does not know (see below) |
+
+The main connection is local Modbus TCP. The adapter declares cloud connectivity because of the optional
+VRM import, which is **off by default**. Forecast inputs must be acknowledged measurements (`ack: true`).
+The request timeout is 500–30000 ms, the polling delay is 1000–600000 ms and the scan delay is
+60000–3600000 ms. Invalid or non-positive inputs use the respective defaults of 3000, 2000 and 300000 ms.
+A new poll or scan is scheduled after the previous cycle of that kind finishes.
+
+## Upgrading from 0.9.11
+
+- Update references to `devices.unit_<id>.vebus.temperatur_sensor_alarm` to use `temperature_sensor_alarm`.
+  On first startup the adapter copies custom settings to the new ID. Existing settings at the destination
+  take precedence for each integration. The old ID stops updating. If it has custom settings it stays in place
+  for review. Check history settings before removing it yourself. Historical samples remain under their old ID.
+- Update rules that compare `dashboard.*`, `view.*` or JSON status strings. Grid status now uses
+  `Feed-in`, `Grid import` or `Balanced`. Battery status uses `Charging`, `Discharging` or `Standby`.
+  The cards translate these values. Relay states still use numeric 0 and 1.
+- Update the Lovelace JavaScript file manually as described below. Existing files are left untouched.
 
 ## States
 
@@ -112,16 +129,20 @@ multiplier applied after reading: Victron scale factor `10` → factor `0.1`.
 
 ## Lovelace cards
 
-When **Enable Lovelace integration** is switched on, the adapter
-
-1. copies `victronsimple-card.js` and YAML examples into `/<lovelace instance>/cards/`
-   (`victronsimple-dashboard.yaml` contains a complete view with all cards),
-2. exposes the `dashboard.*`, `view.*`, `flow.*`, `system.*` and `statistics.*` values as Lovelace sensors
-   (`sensor.victronsimple_0_dashboard_grid_total`, …) and all writable states as `input_number`, `input_select`
-   or `switch` entities (needed by the control card).
-
-After the first installation and after a card update the log asks you to **restart the Lovelace instance once**;
-the adapter does not restart other instances by itself and does not delete files of other adapters.
+1. Download [victronsimple-card.js](lovelace/victronsimple-card.js) from this release.
+   In the Lovelace instance settings, open **Custom Cards** and upload the JavaScript file.
+   Use the same procedure to update it. See the [Lovelace instructions](https://github.com/ioBroker/ioBroker.lovelace/blob/master/docs/en/cards_and_ui.md#custom-cards).
+2. In Victron Simple, select your Lovelace instance and turn on **Enable Lovelace integration**.
+   Save the configuration. The adapter adds missing entity mappings on its own states. For example,
+   `dashboard.grid_total` appears as `sensor.victronsimple_0_dashboard_grid_total` by default.
+   Existing names and disabled mappings are preserved. Turning the option off stops adding mappings.
+   Remove unwanted mappings manually in the state's custom settings.
+3. Restart Lovelace and reload the browser. The adapter only checks whether the card file exists
+   at startup. The `lovelace.cardInstalled` indicator does not verify the file version or browser cache.
+4. Add a card or copy a YAML example into the Lovelace editor. Choose the [compact flow](lovelace/victronsimple-flow-hub.yaml),
+   [classic flow](lovelace/victronsimple-flow.yaml), [circular flow](lovelace/victronsimple-flow-circle.yaml)
+   or [dashboard view](lovelace/victronsimple-dashboard.yaml). Add the view under `views` in your existing dashboard.
+   The examples assume instance 0. Adjust explicit entity IDs and state paths for other instances.
 
 All new cards follow the Lovelace theme (light/dark), speak German and English (`language: auto | de | en`) and can
 be configured with the visual card editor. If you use a second adapter instance, add `instance: victronsimple.1`.
@@ -138,12 +159,12 @@ be configured with the visual card editor. If you use a second adapter instance,
 | `custom:victronsimple-dess` | Dynamic ESS mode, strategy, target SoC, optional current electricity price (`price_entity`) |
 | `custom:victronsimple-control` | ESS mode, minimum SoC, max. feed-in, Dynamic ESS, GX relays, EV charger, VE.Bus mode – every change asks for confirmation |
 | `custom:victronsimple-mini` | One line with PV, house, grid and battery for phones (`navigation_path` opens another view) |
-| `custom:victronsimple-flow`, `custom:victronsimple-flow-circle` | Previous energy flow cards (unchanged) |
+| `custom:victronsimple-flow`, `custom:victronsimple-flow-circle` | Classic energy flow cards with localized status labels |
 
 ### Troubleshooting: cards show no values
 
 1. Instance settings → tab *Lovelace card*: **Enable Lovelace integration** must be checked. Save, the instance restarts
-   and creates the Lovelace settings for all states (also the new `statistics.*` states).
+   and adds missing mappings. Check the names and enabled flags of existing mappings.
 2. **Restart the Lovelace instance** – Lovelace only learns new entities after a restart.
 3. Reload the browser without cache (Ctrl+F5; in the app: clear cache) so the new card file is loaded.
 4. If a card still shows no values, it lists the entity it searched for and the Victron entities Lovelace knows.
@@ -157,8 +178,8 @@ pv_peak_w: 10000            # PV peak power for the orange ring (W)
 show_ev: auto               # auto | true | false
 subtract_ev_from_house: false
 consumers:                  # up to two additional consumers
-  - name: Wärmepumpe
-    entity: sensor.waermepumpe_leistung   # any Lovelace entity in W
+  - name: Heat pump
+    entity: sensor.heat_pump_power   # any Lovelace entity in W
     icon: heatpump                       # heatpump | heater | pool | plug
 ```
 
@@ -203,6 +224,13 @@ yellow from `yellow_w` (300 W).
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+
+### 0.9.12
+
+- Migrate the VE.Bus temperature alarm ID and preserve custom settings during cleanup.
+- Store English status values and localize the flow cards. Lovelace cards now require manual upload.
+- Check timeouts and forecast acknowledgements, prevent overlapping cycles and save statistics on shutdown.
+- Declare optional VRM cloud access and refresh register metadata.
 
 ### 0.9.11
 

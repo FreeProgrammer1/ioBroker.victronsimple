@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "victronsimple",
-    "version": "0.9.11",
+    "version": "0.9.12",
     "titleLang": {
       "en": "Victron Simple",
       "de": "Victron Simple",
@@ -51,7 +51,7 @@
     "loglevel": "info",
     "type": "energy",
     "compact": true,
-    "connectionType": "local",
+    "connectionType": "cloud",
     "dataSource": "poll",
     "adminUI": {
       "config": "json"
@@ -68,6 +68,19 @@
       }
     ],
     "news": {
+      "0.9.12": {
+        "en": "The Lovelace card now requires manual upload. Updated alarm ID, status texts and timer checks.",
+        "de": "Die Lovelace-Karte muss jetzt manuell hochgeladen werden. Alarm-ID, Statustexte und Zeitprüfungen wurden aktualisiert.",
+        "ru": "Карту Lovelace теперь нужно загружать вручную. Обновлены идентификатор тревоги, тексты состояний и проверки таймеров.",
+        "pt": "O cartão Lovelace agora requer envio manual. ID do alarme, textos de estado e verificações de tempo atualizados.",
+        "nl": "Upload de Lovelace-kaart voortaan handmatig. Alarm-ID, statusteksten en timercontroles zijn bijgewerkt.",
+        "fr": "La carte Lovelace nécessite désormais un import manuel. Identifiant d’alarme, textes d’état et contrôles des délais mis à jour.",
+        "it": "La scheda Lovelace richiede ora il caricamento manuale. Aggiornati ID allarme, testi di stato e controlli dei tempi.",
+        "es": "La tarjeta Lovelace ahora requiere carga manual. Se actualizaron el ID de alarma, los textos de estado y los controles de tiempo.",
+        "pl": "Karta Lovelace wymaga teraz ręcznego przesłania. Zaktualizowano identyfikator alarmu, teksty stanów i kontrolę czasu.",
+        "uk": "Картку Lovelace тепер потрібно завантажувати вручну. Оновлено ідентифікатор тривоги, тексти станів і перевірки таймерів.",
+        "zh-cn": "现在需要手动上传 Lovelace 卡片。更新了报警标识、状态文本和计时器检查。"
+      },
       "0.9.11": {
         "en": "Corrected object roles for power setpoints, BatteryLife, numeric alarms and Dynamic ESS status codes.",
         "de": "Objektrollen für Leistungssollwerte, BatteryLife, numerische Alarme und Dynamic-ESS-Statuscodes korrigiert.",
@@ -119,19 +132,6 @@
         "pl": "Włączono Trusted Publishing dla npm i usunięto przestarzałe pliki Lovelace.",
         "uk": "Для публікації в npm увімкнено Trusted Publishing. Видалено застарілі файли Lovelace.",
         "zh-cn": "改用 Trusted Publishing 发布 npm 软件包，并移除旧版 Lovelace 文件。"
-      },
-      "0.9.7": {
-        "en": "Completed the rename to victronsimple for Lovelace cards, icons and package metadata. Aligned the release versions.",
-        "de": "Umbenennung in victronsimple für Lovelace-Karten, Symbol und Paketmetadaten abgeschlossen. Versionsangaben vereinheitlicht.",
-        "ru": "Завершено переименование в victronsimple для карточек Lovelace, значка и метаданных пакета. Версии согласованы.",
-        "pt": "Concluída a alteração para victronsimple nos cartões Lovelace, no ícone e nos metadados do pacote. Versões alinhadas.",
-        "nl": "De naamswijziging naar victronsimple is afgerond voor Lovelace-kaarten, pictogram en pakketmetadata. Versies gelijkgetrokken.",
-        "fr": "Renommage en victronsimple finalisé pour les cartes Lovelace, l’icône et les métadonnées du paquet. Versions harmonisées.",
-        "it": "Completata la rinomina in victronsimple per le schede Lovelace, l’icona e i metadati del pacchetto. Versioni allineate.",
-        "es": "Se completó el cambio a victronsimple en las tarjetas Lovelace, el icono y los metadatos del paquete. Se unificaron las versiones.",
-        "pl": "Zakończono zmianę nazwy na victronsimple dla kart Lovelace, ikony i metadanych pakietu. Ujednolicono wersje.",
-        "uk": "Завершено перейменування на victronsimple для карток Lovelace, піктограми та метаданих пакета. Версії узгоджено.",
-        "zh-cn": "已将 Lovelace 卡片、图标和软件包元数据统一重命名为 victronsimple，并统一版本号。"
       }
     },
     "licenseInformation": {
@@ -166,59 +166,59 @@
     "vrmEnabled": false,
     "vrmSiteId": "",
     "vrmToken": ""
-    },
-    "objects": [],
-    "instanceObjects": [
+  },
+  "objects": [],
+  "instanceObjects": [
     {
-    "_id": "info",
-    "type": "channel",
-    "common": {
-    "name": {
-    "en": "Information",
-    "de": "Information",
-    "ru": "Информация",
-    "pt": "Informação",
-    "nl": "Informatie",
-    "fr": "Informations",
-    "it": "Informazioni",
-    "es": "Información",
-    "pl": "Informacje",
-    "uk": "Інформація",
-    "zh-cn": "信息"
-    }
-    },
-    "native": {}
+      "_id": "info",
+      "type": "channel",
+      "common": {
+        "name": {
+          "en": "Information",
+          "de": "Information",
+          "ru": "Информация",
+          "pt": "Informação",
+          "nl": "Informatie",
+          "fr": "Informations",
+          "it": "Informazioni",
+          "es": "Información",
+          "pl": "Informacje",
+          "uk": "Інформація",
+          "zh-cn": "信息"
+        }
+      },
+      "native": {}
     },
     {
-    "_id": "info.connection",
-    "type": "state",
-    "common": {
-    "role": "indicator.connected",
-    "name": {
-    "en": "Connection to Victron GX Modbus TCP",
-    "de": "Verbindung zu Victron GX über Modbus TCP",
-    "ru": "Соединение с Victron GX Modbus TCP",
-    "pt": "Ligação ao Victron GX Modbus TCP",
-    "nl": "Verbinding met Victron GX Modbus TCP",
-    "fr": "Connexion à Victron GX Modbus TCP",
-    "it": "Connessione a Victron GX Modbus TCP",
-    "es": "Conexión a Victron GX Modbus TCP",
-    "pl": "Połączenie z Victron GX Modbus TCP",
-    "uk": "З'єднання з Victron GX Modbus TCP",
-    "zh-cn": "Victron GX Modbus TCP 连接"
-    },
-    "type": "boolean",
-    "read": true,
-    "write": false,
-    "def": false
-    },
-    "native": {}
+      "_id": "info.connection",
+      "type": "state",
+      "common": {
+        "role": "indicator.connected",
+        "name": {
+          "en": "Connection to Victron GX Modbus TCP",
+          "de": "Verbindung zu Victron GX über Modbus TCP",
+          "ru": "Соединение с Victron GX Modbus TCP",
+          "pt": "Ligação ao Victron GX Modbus TCP",
+          "nl": "Verbinding met Victron GX Modbus TCP",
+          "fr": "Connexion à Victron GX Modbus TCP",
+          "it": "Connessione a Victron GX Modbus TCP",
+          "es": "Conexión a Victron GX Modbus TCP",
+          "pl": "Połączenie z Victron GX Modbus TCP",
+          "uk": "З'єднання з Victron GX Modbus TCP",
+          "zh-cn": "Victron GX Modbus TCP 连接"
+        },
+        "type": "boolean",
+        "read": true,
+        "write": false,
+        "def": false
+      },
+      "native": {}
     }
-    ],
-    "encryptedNative": [
+  ],
+  "encryptedNative": [
     "vrmToken"
-    ],
-    "protectedNative": [
+  ],
+  "protectedNative": [
     "vrmToken"
-    ]
-    }
+  ]
+}

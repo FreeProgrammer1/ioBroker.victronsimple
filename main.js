@@ -1,10 +1,8 @@
 'use strict';
 
-const fs = require('node:fs/promises');
-const path = require('node:path');
 const utils = require('@iobroker/adapter-core');
 const ioPackage = require('./io-package.json');
-const { ModbusTcpClient } = require('./lib/modbusClient');
+const { boundedMs, ModbusTcpClient } = require('./lib/modbusClient');
 const { EnergyStatistics, ENERGY_KEYS } = require('./lib/statistics');
 const { fetchVrmDays } = require('./lib/vrm');
 const { localize, completeExisting } = require('./lib/i18n');
@@ -138,9 +136,10 @@ class VictronSimple extends utils.Adapter {
             this.setupVrmSync();
             await this.createControlObjects();
             await this.createCustomRegisterObjects();
+            await this.migrateTemperatureAlarm();
             await this.migrateObjectTranslations();
             await this.removeLegacyRawObjects();
-            await this.installLovelaceCard();
+            await this.checkLovelaceCard();
 
             await this.pollOnce();
             this.schedulePolling();
@@ -166,8 +165,8 @@ class VictronSimple extends utils.Adapter {
         const cleanedHost = trimmedHost.replace(/\s+/g, '');
         cfg.host = cleanedHost;
         cfg.port = Number(cfg.port || 502);
-        cfg.timeout = Number(cfg.timeout || 3000);
-        cfg.pollInterval = Number(cfg.pollInterval || 2000);
+        cfg.timeout = boundedMs(cfg.timeout, 3000, 500, 30000);
+        cfg.pollInterval = boundedMs(cfg.pollInterval, 2000, 1000, 600000);
         cfg.unitIdSystem = Number(cfg.unitIdSystem || 100);
         cfg.controlUnitId = Number(cfg.controlUnitId || cfg.unitIdSystem || 100);
         const defaultScanUnitIds =
@@ -190,7 +189,7 @@ class VictronSimple extends utils.Adapter {
             [cfg.unitIdSystem, cfg.controlUnitId],
             defaultScanUnitIds
         );
-        cfg.scanInterval = Number(cfg.scanInterval || 300000);
+        cfg.scanInterval = boundedMs(cfg.scanInterval, 300000, 60000, 3600000);
         cfg.writeSafetyMinW = Number(cfg.writeSafetyMinW ?? -30000);
         cfg.writeSafetyMaxW = Number(cfg.writeSafetyMaxW ?? 30000);
         cfg.installLovelaceCard = cfg.installLovelaceCard === true;
@@ -285,24 +284,38 @@ class VictronSimple extends utils.Adapter {
     }
 
     schedulePolling() {
-        if (this.isStopping) {
-            return;
-        }
-        this.clearTimer('pollTimer');
-        this.pollTimer = this.setInterval(() => this.pollOnce(), Math.max(1000, this.config.pollInterval));
+        this.scheduleCycle('pollTimer', this.config.pollInterval, () => this.pollOnce());
     }
 
     scheduleScan() {
+        this.scheduleCycle('scanTimer', this.config.scanInterval, () => this.scanDevices());
+    }
+
+    scheduleCycle(name, delay, task) {
         if (this.isStopping) {
             return;
         }
-        this.clearTimer('scanTimer');
-        this.scanTimer = this.setInterval(() => this.scanDevices(), Math.max(60000, this.config.scanInterval));
+        this.clearTimer(name);
+        this[name] = this.setTimeout(async () => {
+            this[name] = null;
+            if (this.isStopping) {
+                return;
+            }
+            try {
+                await task();
+            } catch (error) {
+                if (!this.isStopping) {
+                    this.log.warn(`${name} failed: ${error.message}`);
+                }
+            } finally {
+                this.scheduleCycle(name, delay, task);
+            }
+        }, delay);
     }
 
     clearTimer(name) {
-        if (this[name]) {
-            this.clearInterval(this[name]);
+        if (this[name] != null) {
+            this.clearTimeout(this[name]);
             this[name] = null;
         }
     }
@@ -514,9 +527,8 @@ class VictronSimple extends utils.Adapter {
                 id: 'cardInstalled',
                 nameEn: 'Lovelace card installed',
                 name: 'Lovelace-Karte installiert',
-                descriptionEn: 'True when the card was copied into the Lovelace instance.',
-                description:
-                    'Zeigt an, ob die Victron-Energieflusskarte erfolgreich in die Lovelace-Instanz kopiert wurde.',
+                descriptionEn: 'True when the Lovelace card file exists.',
+                description: 'Zeigt an, ob die Kartendatei in Lovelace vorhanden ist.',
                 type: 'boolean',
                 role: 'indicator'
             },
@@ -541,222 +553,39 @@ class VictronSimple extends utils.Adapter {
                 id: 'cardError',
                 nameEn: 'Lovelace card error',
                 name: 'Lovelace-Kartenfehler',
-                descriptionEn: 'Last error while installing or updating the Lovelace card.',
-                description: 'Letzter Fehler bei Installation oder Aktualisierung der Lovelace-Karte.',
+                descriptionEn: 'Last error checking the Lovelace card.',
+                description: 'Letzter Fehler beim Prüfen der Lovelace-Karte.',
                 type: 'string',
                 role: 'text'
             },
             false
         );
         // State of 0.6.x that is no longer used (the adapter does not restart Lovelace anymore).
-        await this.delObjectAsync('lovelace.lastRestart').catch(() => undefined);
+        await this.deleteUnconfiguredObject('lovelace.lastRestart');
     }
 
-    /**
-     * Copies the bundled Lovelace custom card and YAML examples into the file storage of the
-     * configured Lovelace instance. Only runs when the user enabled the option.
-     * The Lovelace instance is never restarted or modified otherwise; foreign files are not deleted.
-     */
-    async installLovelaceCard() {
-        if (!this.config.installLovelaceCard) {
-            await this.safeSetStateAsync('lovelace.cardInstalled', false, true);
-            await this.safeSetStateAsync('lovelace.cardError', '', true);
-            return;
-        }
-
-        const instance = this.config.lovelaceInstance || 'lovelace.0';
-        const files = [
-            'cards/victronsimple-card.js',
-            'cards/victronsimple-flow.yaml',
-            'cards/victronsimple-flow-circle.yaml',
-            'cards/victronsimple-flow-hub.yaml',
-            'cards/victronsimple-dashboard.yaml'
-        ];
-        const statePath = files.map((file) => `/${instance}/${file}`).join(', ');
-
-        try {
-            const lovelaceObj = await this.getForeignObjectAsync(`system.adapter.${instance}`);
-            if (!lovelaceObj) {
-                const msg = `Lovelace instance ${instance} not found. Install the Lovelace adapter first, then restart this instance.`;
-                await this.safeSetStateAsync('lovelace.cardInstalled', false, true);
-                await this.safeSetStateAsync('lovelace.cardPath', statePath, true);
-                await this.safeSetStateAsync('lovelace.cardError', msg, true);
-                this.log.warn(msg);
-                return;
+    // Only the user installs the JavaScript file through Lovelace's Custom Cards tab.
+    async checkLovelaceCard() {
+        const enabled = this.config.installLovelaceCard;
+        const instance = this.config.lovelaceInstance;
+        const file = 'cards/victronsimple-card.js';
+        let installed = false;
+        let message = '';
+        if (enabled) {
+            try {
+                installed = await this.fileExistsAsync(instance, file);
+            } catch (error) {
+                message = 'Could not check the Lovelace card file.';
+                this.log.warn(`${message} ${error.message}`);
             }
-
-            const sources = {
-                'cards/victronsimple-card.js': await fs.readFile(
-                    path.join(__dirname, 'lovelace', 'victronsimple-card.js'),
-                    'utf8'
-                ),
-                'cards/victronsimple-flow.yaml': this.buildLovelaceYaml('custom:victronsimple-flow', false),
-                'cards/victronsimple-flow-circle.yaml': this.buildLovelaceYaml(
-                    'custom:victronsimple-flow-circle',
-                    true
-                ),
-                'cards/victronsimple-flow-hub.yaml': this.buildLovelaceYaml('custom:victronsimple-flow-hub', false, [
-                    'pv_peak_w: 10000',
-                    'show_ev: auto',
-                    'subtract_ev_from_house: false',
-                    'show_debug: false'
-                ]),
-                'cards/victronsimple-dashboard.yaml': this.buildDashboardYaml()
-            };
-
-            let changed = false;
-            for (const file of files) {
-                const current = await this.readForeignFileText(instance, file);
-                if (current === sources[file]) {
-                    continue;
-                }
-                await this.writeFileAsync(instance, file, sources[file]);
-                changed = true;
-                this.log.info(`Lovelace file installed/updated: /${instance}/${file}`);
+            if (!installed && !message) {
+                message = 'Upload victronsimple-card.js manually in Lovelace under Custom Cards.';
+                this.log.info(message);
             }
-
-            await this.safeSetStateAsync('lovelace.cardInstalled', true, true);
-            await this.safeSetStateAsync('lovelace.cardPath', statePath, true);
-            await this.safeSetStateAsync('lovelace.cardError', '', true);
-            if (changed) {
-                this.log.info(
-                    `The Victron Lovelace card was installed or updated. Please restart ${instance} once so Lovelace loads the new card.`
-                );
-            }
-        } catch (error) {
-            await this.safeSetStateAsync('lovelace.cardInstalled', false, true);
-            await this.safeSetStateAsync('lovelace.cardPath', statePath, true);
-            await this.safeSetStateAsync('lovelace.cardError', error.message, true);
-            this.log.warn(`Could not install Lovelace custom card: ${error.message}`);
         }
-    }
-
-    /**
-     * Returns the content of a file in the ioBroker file storage as text, or null if it does not exist.
-     *
-     * @param {string} instance adapter instance owning the file storage
-     * @param {string} file file path inside the storage
-     */
-    async readForeignFileText(instance, file) {
-        try {
-            const result = await this.readFileAsync(instance, file);
-            return this.fileContentToString(result);
-        } catch {
-            return null;
-        }
-    }
-
-    /**
-     * Builds one of the YAML example files for the Lovelace card.
-     *
-     * @param {string} type Lovelace card type
-     * @param {boolean} circle true for the circle variant
-     */
-    /** Complete example view with all cards (paste into the raw configuration editor). */
-    buildDashboardYaml() {
-        const instance = this.namespace;
-        const card = (type, extra = []) => [
-            `      - type: custom:${type}`,
-            ...(instance === 'victronsimple.0' ? [] : [`        instance: ${instance}`]),
-            ...extra.map((line) => `        ${line}`)
-        ];
-        return [
-            '# Victron dashboard view - paste into Lovelace: Edit dashboard > Raw configuration editor > views',
-            'title: Energie',
-            'path: energie',
-            'icon: mdi:solar-power',
-            'cards:',
-            '  - type: vertical-stack',
-            '    cards:',
-            ...card('victronsimple-status'),
-            ...card('victronsimple-flow-hub', [
-                'pv_peak_w: 10000',
-                'show_ev: auto',
-                '# consumers:',
-                '#   - name: Wärmepumpe',
-                '#     entity: sensor.waermepumpe_leistung',
-                '#     icon: heatpump'
-            ]),
-            ...card('victronsimple-mini'),
-            '  - type: vertical-stack',
-            '    cards:',
-            ...card('victronsimple-today'),
-            ...card('victronsimple-day-chart'),
-            ...card('victronsimple-history'),
-            '  - type: vertical-stack',
-            '    cards:',
-            ...card('victronsimple-battery'),
-            ...card('victronsimple-surplus'),
-            ...card('victronsimple-dess', ['# price_entity: sensor.tibber_price']),
-            ...card('victronsimple-control'),
-            ''
-        ].join('\n');
-    }
-
-    buildLovelaceYaml(type, circle, extraLines = []) {
-        const ns = this.namespace;
-        const sensorPrefix = `sensor.${ns.replace(/\./g, '_')}_dashboard`;
-        const keys = [
-            'last_update_ms',
-            'grid_total',
-            'grid_l1',
-            'grid_l2',
-            'grid_l3',
-            'grid_status',
-            'pv_total',
-            'pv_ac',
-            'pv_ac_l1',
-            'pv_ac_l2',
-            'pv_ac_l3',
-            'pv_dc',
-            'house_total',
-            'ac_loads_total',
-            'ac_loads_l1',
-            'ac_loads_l2',
-            'ac_loads_l3',
-            'essential_loads_total',
-            'essential_loads_l1',
-            'essential_loads_l2',
-            'essential_loads_l3',
-            'battery_soc',
-            'battery_power',
-            'battery_voltage',
-            'battery_current',
-            'battery_temperature',
-            'battery_status',
-            'surplus',
-            'ev_power'
-        ];
-        const lines = [`type: ${type}`, 'title: Energiefluss', 'subtitle: Victron Simple', 'show_details: true'];
-        if (circle) {
-            lines.push('transparent_background: true');
-        }
-        lines.push(...extraLines);
-        if (!extraLines.some((line) => line.startsWith('show_debug'))) {
-            lines.push('show_debug: true');
-        }
-        lines.push('values:');
-        for (const key of keys) {
-            lines.push(`  ${key}:`, `    - ${sensorPrefix}_${key}`, `    - ${ns}.dashboard.${key}`);
-        }
-        lines.push('');
-        return lines.join('\n');
-    }
-
-    fileContentToString(value) {
-        if (value && typeof value === 'object' && Object.prototype.hasOwnProperty.call(value, 'file')) {
-            value = value.file;
-        }
-        if (Buffer.isBuffer(value)) {
-            return value.toString('utf8');
-        }
-        if (value instanceof Uint8Array) {
-            return Buffer.from(value).toString('utf8');
-        }
-        if (value === null || value === undefined) {
-            return '';
-        }
-        return String(value);
+        await this.safeSetStateAsync('lovelace.cardInstalled', Boolean(installed), true);
+        await this.safeSetStateAsync('lovelace.cardPath', enabled ? `/${instance}/${file}` : '', true);
+        await this.safeSetStateAsync('lovelace.cardError', message, true);
     }
 
     sanitizeLovelaceEntityName(value) {
@@ -859,11 +688,14 @@ class VictronSimple extends utils.Adapter {
                 ...(existing.common || {}),
                 ...nextObject.common
             };
-            if ((existing.common && existing.common.custom) || nextObject.common.custom) {
-                mergedCommon.custom = {
-                    ...((existing.common && existing.common.custom) || {}),
-                    ...(nextObject.common.custom || {})
-                };
+            // Refresh properties owned by the register definition, including removed attributes.
+            for (const key of ['min', 'max', 'step', 'states', 'unit']) {
+                if (!Object.hasOwn(common, key)) {
+                    delete mergedCommon[key];
+                }
+            }
+            if (existing.common?.custom || common.custom) {
+                mergedCommon.custom = { ...common.custom, ...existing.common?.custom };
             }
 
             await this.setObjectAsync(objectId, {
@@ -1328,8 +1160,7 @@ class VictronSimple extends utils.Adapter {
         const existing = await this.getAdapterObjectsAsync();
         for (const id of Object.keys(existing || {})) {
             if (id.startsWith(`${this.namespace}.custom.`) && existing[id].type === 'state' && !wanted.has(id)) {
-                await this.delForeignObjectAsync(id);
-                this.log.info(`Removed custom register state ${id} (no longer configured)`);
+                await this.deleteUnconfiguredObject(id.slice(this.namespace.length + 1));
             }
         }
         if (!this.customRegisters.length) {
@@ -1356,19 +1187,107 @@ class VictronSimple extends utils.Adapter {
         }
     }
 
-    /**
-     * Version 0.6.x created a raw write channel (raw.write.*). It allowed writing any register
-     * on any Unit-ID and was replaced by typed writable states and the own register table.
-     */
+    hasCustomSettings(obj) {
+        const settings = obj?.common?.custom;
+        return settings != null && (typeof settings !== 'object' || Object.keys(settings).length > 0);
+    }
+
+    // All IDs passed here are relative to this instance. Never delete recursively.
+    async deleteUnconfiguredObject(id) {
+        const obj = await this.getObjectAsync(id);
+        if (!obj) {
+            return true;
+        }
+        if (this.hasCustomSettings(obj)) {
+            this.log.warn(`Keeping obsolete object ${this.namespace}.${id} because it has custom settings.`);
+            return false;
+        }
+        await this.delObjectAsync(id);
+        return true;
+    }
+
+    async migrateTemperatureAlarm() {
+        const prefix = `${this.namespace}.`;
+        const register = DEVICE_PROFILES.find((p) => p.key === 'vebus').registers.find(
+            (d) => d.id === 'temperature_sensor_alarm'
+        );
+        const objects = await this.getAdapterObjectsAsync();
+        for (const fullId of Object.keys(objects)) {
+            if (this.isStopping || !fullId.startsWith(prefix)) {
+                continue;
+            }
+            const oldId = fullId.slice(prefix.length);
+            const match = /^(devices\.unit_(\d+)\.vebus\.)temperatur_sensor_alarm$/.exec(oldId);
+            if (!match) {
+                continue;
+            }
+            const newId = match[1] + register.id;
+            try {
+                const old = await this.getObjectAsync(oldId);
+                if (old?.type !== 'state') {
+                    continue;
+                }
+                const current = await this.getObjectAsync(newId);
+                if (current?.native?.temperatureIdMigrated) {
+                    if (!this.hasCustomSettings(old)) {
+                        await this.deleteUnconfiguredObject(oldId);
+                    }
+                    continue;
+                }
+                if (current && current.type !== 'state') {
+                    this.log.warn(`Cannot migrate ${oldId}: ${newId} is not a state.`);
+                    continue;
+                }
+                const common = { ...current?.common, ...stateCommon(register, false) };
+                // Existing destination settings win per adapter, including disabled entries.
+                if (old.common?.custom || current?.common?.custom) {
+                    common.custom = { ...old.common?.custom, ...current?.common?.custom };
+                }
+                const native = {
+                    ...current?.native,
+                    unitId: Number(match[2]),
+                    address: register.address,
+                    type: register.type,
+                    scale: register.scale,
+                    temperatureIdMigrated: true
+                };
+                await this.setObjectAsync(newId, { ...current, common, native, type: 'state' });
+                const saved = await this.getObjectAsync(newId);
+                if (!saved?.native?.temperatureIdMigrated) {
+                    this.log.warn(`Keeping ${oldId}: migration to ${newId} was not confirmed.`);
+                    continue;
+                }
+                // A new reading will populate the alarm. Do not replay an old alarm as a live value.
+                await this.deleteUnconfiguredObject(oldId);
+                this.log.info(`Migrated ${oldId} to ${newId}. Update scripts referencing the old ID.`);
+            } catch (error) {
+                this.log.warn(`Could not migrate ${oldId}: ${error.message}`);
+            }
+        }
+    }
+
     async removeLegacyRawObjects() {
         try {
-            const obj = await this.getObjectAsync('raw');
-            if (obj) {
-                await this.delObjectAsync('raw', { recursive: true });
-                this.log.info('Removed obsolete raw.write.* objects of version 0.6.x');
+            const prefix = `${this.namespace}.`;
+            const objects = await this.getAdapterObjectsAsync();
+            const ids = Object.keys(objects)
+                .filter((id) => id === `${prefix}raw` || id.startsWith(`${prefix}raw.`))
+                .map((id) => id.slice(prefix.length))
+                .sort((a, b) => b.length - a.length);
+            const kept = [];
+            for (const id of ids) {
+                if (this.isStopping) {
+                    break;
+                }
+                if (kept.some((child) => child.startsWith(`${id}.`))) {
+                    continue;
+                }
+                if (!(await this.deleteUnconfiguredObject(id))) {
+                    kept.push(id);
+                }
             }
         } catch (error) {
-            this.log.debug(`Could not remove legacy raw objects: ${error.message}`);
+            this.log.warn(`Could not remove legacy raw objects: ${error.message}`);
         }
     }
 
@@ -1805,7 +1724,7 @@ class VictronSimple extends utils.Adapter {
             ac: acLoadSource,
             essential: essentialLoadSource,
             house: houseLoadSource,
-            note: 'AC-Lasten use /Ac/ConsumptionOnInput L1-L3 because Victron marks these as the overview Loads box. Essentielle Lasten use /Ac/ConsumptionOnOutput L1-L3. Haus gesamt uses /Ac/Consumption L1-L3.',
+            note: 'AC loads use /Ac/ConsumptionOnInput L1-L3. Essential loads use /Ac/ConsumptionOnOutput L1-L3. Total house consumption uses /Ac/Consumption L1-L3.',
             rawInputLoadsBox: [inputL1, inputL2, inputL3],
             rawOutputEssential: [outputL1, outputL2, outputL3],
             rawAcConsumptionHouse: [acMapL1, acMapL2, acMapL3],
@@ -2001,7 +1920,7 @@ class VictronSimple extends utils.Adapter {
                 import: this._roundForSnapshot(Number.isFinite(gridTotal) ? Math.max(0, gridTotal) : null),
                 export: this._roundForSnapshot(Number.isFinite(gridTotal) ? Math.max(0, -gridTotal) : null),
                 flow: this._roundForSnapshot(gridFlow),
-                status: gridFlow < 0 ? 'Einspeisung' : gridFlow > 0 ? 'Netzbezug' : 'Ausgeglichen'
+                status: gridFlow < 0 ? 'Feed-in' : gridFlow > 0 ? 'Grid import' : 'Balanced'
             },
             pv: {
                 total: this._roundForSnapshot(pvTotal),
@@ -2036,7 +1955,7 @@ class VictronSimple extends utils.Adapter {
                 current: this._roundForSnapshot(batteryCurrent),
                 temperature: this._roundForSnapshot(batteryTemp),
                 flow: this._roundForSnapshot(batteryFlow),
-                status: batteryFlow > 0 ? 'Laden' : batteryFlow < 0 ? 'Entladen' : 'Standby'
+                status: batteryFlow > 0 ? 'Charging' : batteryFlow < 0 ? 'Discharging' : 'Standby'
             },
             inverter: {
                 state: this._roundForSnapshot(base.inverterState),
@@ -2458,7 +2377,9 @@ class VictronSimple extends utils.Adapter {
 
     async onStateChange(id, state) {
         if (id && id === this.config.forecastTodayStateId) {
-            this.applyForecast(state);
+            if (state?.ack === true) {
+                this.applyForecast(state);
+            }
             return;
         }
         if (!state || state.ack) {
@@ -2824,7 +2745,9 @@ class VictronSimple extends utils.Adapter {
         try {
             await this.subscribeForeignStatesAsync(id);
             const state = await this.getForeignStateAsync(id);
-            this.applyForecast(state);
+            if (state?.ack === true) {
+                this.applyForecast(state);
+            }
             this.log.info(`PV forecast is read from ${id}`);
         } catch (error) {
             this.log.warn(`PV forecast state ${id} could not be read: ${error.message}`);
@@ -2835,7 +2758,7 @@ class VictronSimple extends utils.Adapter {
      * @param {ioBroker.State | null | undefined} state forecast state
      */
     applyForecast(state) {
-        const value = state ? Number(state.val) : NaN;
+        const value = state?.val != null && state.val !== '' ? Number(state.val) : NaN;
         this.forecastTodayKwh = Number.isFinite(value)
             ? this.config.forecastUnit === 'Wh'
                 ? value / 1000
@@ -2928,12 +2851,9 @@ class VictronSimple extends utils.Adapter {
         );
     }
 
-    onUnload(callback) {
+    async onUnload(callback) {
+        this.isStopping = true;
         try {
-            if (this.stats && this.stats.today.date) {
-                this.setState('statistics.storage_json', JSON.stringify(this.stats.toJSON()), true);
-            }
-            this.isStopping = true;
             this.clearTimer('pollTimer');
             this.clearTimer('scanTimer');
             if (this.vrmTimer) {
@@ -2946,9 +2866,18 @@ class VictronSimple extends utils.Adapter {
                 this.client.destroy();
                 this.client = null;
             }
-            this.log.debug('Adapter unload requested: active polls/scans will stop without further state writes.');
-            callback();
-        } catch {
+            const writes = [this.setStateAsync('info.connection', false, true)];
+            if (this.stats?.today?.date) {
+                writes.push(this.setStateAsync('statistics.storage_json', JSON.stringify(this.stats.toJSON()), true));
+            }
+            for (const result of await Promise.allSettled(writes)) {
+                if (result.status === 'rejected') {
+                    this.log.warn(`Could not save final state: ${result.reason}`);
+                }
+            }
+        } catch (error) {
+            this.log.warn(`Shutdown cleanup failed: ${error.message}`);
+        } finally {
             callback();
         }
     }
